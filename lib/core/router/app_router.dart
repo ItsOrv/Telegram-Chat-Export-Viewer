@@ -44,7 +44,13 @@ GoRouter buildRouter(ChatRepository repo, SettingsController settings) {
         path: '/photo',
         builder: (context, state) {
           final path = state.uri.queryParameters['path'] ?? '';
-          return PhotoViewerScreen(path: path);
+          final chatId =
+              int.tryParse(state.uri.queryParameters['chat'] ?? '');
+          return PhotoViewerScreen(
+            path: path,
+            chatId: chatId,
+            repo: chatId == null ? null : repo,
+          );
         },
       ),
       GoRoute(
