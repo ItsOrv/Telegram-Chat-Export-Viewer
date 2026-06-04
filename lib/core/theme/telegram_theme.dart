@@ -1,57 +1,116 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'telegram_colors.dart';
 
 class TelegramTheme {
   TelegramTheme._();
 
+  static SystemUiOverlayStyle systemOverlay(Brightness b) =>
+      SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness:
+            b == Brightness.dark ? Brightness.light : Brightness.light,
+        statusBarBrightness: b == Brightness.dark ? Brightness.dark : Brightness.dark,
+        systemNavigationBarColor:
+            b == Brightness.dark ? TelegramColors.chatBackgroundDark : Colors.white,
+        systemNavigationBarIconBrightness:
+            b == Brightness.dark ? Brightness.light : Brightness.dark,
+      );
+
   static ThemeData light() {
-    return ThemeData(
-      useMaterial3: false,
+    final base = ThemeData.light(useMaterial3: false);
+    return base.copyWith(
       brightness: Brightness.light,
-      primaryColor: TelegramColors.appBar,
+      primaryColor: TelegramColors.appBarLight,
       scaffoldBackgroundColor: Colors.white,
-      fontFamily: 'Roboto',
+      canvasColor: Colors.white,
+      splashFactory: InkSparkle.splashFactory,
       appBarTheme: const AppBarTheme(
-        backgroundColor: TelegramColors.appBar,
+        backgroundColor: TelegramColors.appBarLight,
         foregroundColor: Colors.white,
-        elevation: 1,
+        elevation: 0,
+        scrolledUnderElevation: 1,
+        shadowColor: Color(0x33000000),
         centerTitle: false,
+        titleSpacing: 0,
+        systemOverlayStyle: SystemUiOverlayStyle(
+          statusBarColor: TelegramColors.appBarLight,
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
+        ),
         titleTextStyle: TextStyle(
           color: Colors.white,
-          fontSize: 17,
-          fontWeight: FontWeight.w600,
+          fontSize: 19,
+          fontWeight: FontWeight.w500,
+          letterSpacing: 0.1,
         ),
         iconTheme: IconThemeData(color: Colors.white),
       ),
       dividerTheme: const DividerThemeData(
-        color: TelegramColors.divider,
+        color: TelegramColors.dividerLight,
         thickness: 0.5,
         space: 0.5,
       ),
+      iconTheme: const IconThemeData(color: TelegramColors.textSecondaryLight),
+      textTheme: base.textTheme.apply(
+        bodyColor: TelegramColors.textPrimaryLight,
+        displayColor: TelegramColors.textPrimaryLight,
+      ),
       colorScheme: const ColorScheme.light(
-        primary: TelegramColors.appBar,
-        secondary: TelegramColors.link,
+        primary: TelegramColors.accentLight,
+        secondary: TelegramColors.accentLight,
+        surface: Colors.white,
+      ),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: TelegramColors.accentLight,
+        foregroundColor: Colors.white,
+        elevation: 6,
+        highlightElevation: 8,
+        sizeConstraints: BoxConstraints.tightFor(width: 56, height: 56),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius:
+              BorderRadius.vertical(top: Radius.circular(16)),
+        ),
+      ),
+      snackBarTheme: const SnackBarThemeData(
+        backgroundColor: Color(0xFF323232),
+        contentTextStyle: TextStyle(color: Colors.white),
+        behavior: SnackBarBehavior.floating,
       ),
     );
   }
 
   static ThemeData dark() {
-    return ThemeData(
-      useMaterial3: false,
+    final base = ThemeData.dark(useMaterial3: false);
+    return base.copyWith(
       brightness: Brightness.dark,
       primaryColor: TelegramColors.appBarDark,
       scaffoldBackgroundColor: TelegramColors.chatBackgroundDark,
-      fontFamily: 'Roboto',
+      canvasColor: TelegramColors.surfaceDark,
+      splashFactory: InkSparkle.splashFactory,
       appBarTheme: const AppBarTheme(
         backgroundColor: TelegramColors.appBarDark,
         foregroundColor: Colors.white,
-        elevation: 1,
+        elevation: 0,
+        scrolledUnderElevation: 1,
+        shadowColor: Colors.black54,
         centerTitle: false,
+        titleSpacing: 0,
+        systemOverlayStyle: SystemUiOverlayStyle(
+          statusBarColor: TelegramColors.appBarDark,
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
+        ),
         titleTextStyle: TextStyle(
           color: Colors.white,
-          fontSize: 17,
-          fontWeight: FontWeight.w600,
+          fontSize: 19,
+          fontWeight: FontWeight.w500,
+          letterSpacing: 0.1,
         ),
         iconTheme: IconThemeData(color: Colors.white),
       ),
@@ -60,10 +119,35 @@ class TelegramTheme {
         thickness: 0.5,
         space: 0.5,
       ),
+      iconTheme: const IconThemeData(color: TelegramColors.textSecondaryDark),
+      textTheme: base.textTheme.apply(
+        bodyColor: TelegramColors.textPrimaryDark,
+        displayColor: TelegramColors.textPrimaryDark,
+      ),
       colorScheme: const ColorScheme.dark(
-        primary: TelegramColors.appBarDark,
-        secondary: TelegramColors.linkDark,
-        surface: TelegramColors.bubbleInDark,
+        primary: TelegramColors.accentDark,
+        secondary: TelegramColors.accentDark,
+        surface: TelegramColors.surfaceDark,
+      ),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: TelegramColors.accentDark,
+        foregroundColor: Colors.white,
+        elevation: 6,
+        highlightElevation: 8,
+        sizeConstraints: BoxConstraints.tightFor(width: 56, height: 56),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+        backgroundColor: TelegramColors.surfaceDark,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius:
+              BorderRadius.vertical(top: Radius.circular(16)),
+        ),
+      ),
+      snackBarTheme: const SnackBarThemeData(
+        backgroundColor: Color(0xFF1B2733),
+        contentTextStyle: TextStyle(color: Colors.white),
+        behavior: SnackBarBehavior.floating,
       ),
     );
   }
