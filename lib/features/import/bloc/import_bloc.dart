@@ -1,0 +1,153 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:path/path.dart' as p;
+
+import '../../../data/models/chat.dart';
+import '../../../data/parsers/telegram_json_parser.dart';
+import '../../../data/repositories/chat_repository.dart';
+
+abstract class ImportEvent extends Equatable {
+  const ImportEvent();
+  @override
+  List<Object?> get props => [];
+}
+
+class ImportPathRequested extends ImportEvent {
+  const ImportPathRequested(this.path);
+  final String path;
+  @override
+  List<Object?> get props => [path];
+}
+
+class ImportReset extends ImportEvent {
+  const ImportReset();
+}
+
+class ImportState extends Equatable {
+  final bool inProgress;
+  final String? statusText;
+  final int chatsImported;
+  final String? error;
+  final List<int> importedChatIds;
+
+  const ImportState({
+    this.inProgress = false,
+    this.statusText,
+    this.chatsImported = 0,
+    this.error,
+    this.importedChatIds = const [],
+  });
+
+  ImportState copyWith({
+    bool? inProgress,
+    String? statusText,
+    int? chatsImported,
+    String? error,
+    List<int>? importedChatIds,
+  }) =>
+      ImportState(
+        inProgress: inProgress ?? this.inProgress,
+        statusText: statusText ?? this.statusText,
+        chatsImported: chatsImported ?? this.chatsImported,
+        error: error,
+        importedChatIds: importedChatIds ?? this.importedChatIds,
+      );
+
+  @override
+  List<Object?> get props =>
+      [inProgress, statusText, chatsImported, error, importedChatIds];
+}
+
+class ImportBloc extends Bloc<ImportEvent, ImportState> {
+  ImportBloc(this._repo) : super(const ImportState()) {
+    on<ImportPathRequested>(_onRequested);
+    on<ImportReset>((_, emit) => emit(const ImportState()));
+  }
+
+  final ChatRepository _repo;
+
+  Future<void> _onRequested(
+      ImportPathRequested event, Emitter<ImportState> emit) async {
+    emit(state.copyWith(
+      inProgress: true,
+      statusText: 'Looking for result.json...',
+      chatsImported: 0,
+      importedChatIds: const [],
+    ));
+
+    try {
+      final jsonFiles = await _findResultJsonFiles(event.path);
+      if (jsonFiles.isEmpty) {
+        emit(state.copyWith(
+          inProgress: false,
+          error: 'No result.json found in the selected folder',
+          statusText: null,
+        ));
+        return;
+      }
+
+      final imported = <int>[];
+      var count = 0;
+      for (final f in jsonFiles) {
+        emit(state.copyWith(
+          inProgress: true,
+          statusText: 'Parsing ${p.basename(f.parent.path)}...',
+        ));
+        final root = f.parent.path;
+        final parser = TelegramJsonParser(exportRoot: root);
+        final result = await parser.parseFile(f.path);
+        await _repo.upsertChat(result.chat);
+        emit(state.copyWith(
+          inProgress: true,
+          statusText:
+              'Saving ${result.messages.length} messages for ${result.chat.name}...',
+        ));
+        await _repo.insertMessages(result.chat.id, result.messages);
+        imported.add(result.chat.id);
+        count++;
+      }
+
+      emit(state.copyWith(
+        inProgress: false,
+        statusText: null,
+        chatsImported: count,
+        importedChatIds: imported,
+      ));
+    } catch (e) {
+      emit(state.copyWith(
+        inProgress: false,
+        error: 'Failed: $e',
+        statusText: null,
+      ));
+    }
+  }
+
+  Future<List<File>> _findResultJsonFiles(String root) async {
+    final results = <File>[];
+    final entity = FileSystemEntity.typeSync(root);
+    if (entity == FileSystemEntityType.file) {
+      final f = File(root);
+      if (p.basename(f.path).toLowerCase() == 'result.json') results.add(f);
+      return results;
+    }
+    final dir = Directory(root);
+    if (!dir.existsSync()) return results;
+
+    await for (final ent in dir.list(recursive: true, followLinks: false)) {
+      if (ent is File && p.basename(ent.path).toLowerCase() == 'result.json') {
+        results.add(ent);
+      }
+    }
+    return results;
+  }
+}
+
+class ParsedExportAggregate extends Equatable {
+  final List<ParsedExport> exports;
+  const ParsedExportAggregate(this.exports);
+  @override
+  List<Object?> get props => [exports];
+}
