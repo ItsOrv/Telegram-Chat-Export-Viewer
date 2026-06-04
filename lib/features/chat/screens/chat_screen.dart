@@ -5,6 +5,7 @@ import '../../../core/theme/telegram_colors.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../data/models/chat.dart';
 import '../../../data/models/message.dart';
+import '../../../shared/widgets/telegram_wallpaper.dart';
 import '../bloc/chat_bloc.dart';
 import '../widgets/chat_app_bar.dart';
 import '../widgets/date_separator_widget.dart';
@@ -51,7 +52,9 @@ class _ChatScreenState extends State<ChatScreen> {
           appBar: state.chat == null
               ? AppBar(title: const Text('Chat'))
               : ChatAppBar(chat: state.chat!),
-          body: SafeArea(top: false, child: _buildBody(state, brightness)),
+          body: TelegramWallpaper(
+            child: SafeArea(top: false, child: _buildBody(state, brightness)),
+          ),
         );
       },
     );
