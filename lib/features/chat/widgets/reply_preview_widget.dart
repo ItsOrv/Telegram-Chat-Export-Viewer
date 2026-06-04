@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/telegram_colors.dart';
-import '../../../core/theme/telegram_text_styles.dart';
 
 class ReplyPreviewWidget extends StatelessWidget {
   const ReplyPreviewWidget({
@@ -19,20 +18,23 @@ class ReplyPreviewWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = TelegramColors.replyBar;
-    final textColor = darkMode ? TelegramColors.textPrimaryDark : TelegramColors.textPrimary;
+    final brightness = darkMode ? Brightness.dark : Brightness.light;
+    final tint = TelegramColors.accentOf(brightness);
+    final textColor = TelegramColors.textPrimaryOf(brightness);
     return Container(
       margin: const EdgeInsets.only(bottom: 4),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: tint.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(4),
-      ),
+      padding: const EdgeInsets.fromLTRB(0, 2, 8, 2),
       child: IntrinsicHeight(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(width: 3, color: tint),
+            Container(
+              width: 3,
+              decoration: BoxDecoration(
+                color: tint,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
             const SizedBox(width: 8),
             Flexible(
               child: Column(
@@ -41,18 +43,27 @@ class ReplyPreviewWidget extends StatelessWidget {
                 children: [
                   Text(
                     senderName,
-                    style: TelegramTextStyles.replyName.copyWith(color: tint),
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: tint,
+                      height: 1.2,
+                    ),
                   ),
                   const SizedBox(height: 1),
                   Text(
                     preview,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TelegramTextStyles.replyText.copyWith(color: textColor),
-                  )
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: textColor.withValues(alpha: 0.7),
+                      height: 1.3,
+                    ),
+                  ),
                 ],
               ),
-            )
+            ),
           ],
         ),
       ),
