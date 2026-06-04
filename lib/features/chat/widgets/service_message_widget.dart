@@ -9,12 +9,13 @@ class ServiceMessageWidget extends StatelessWidget {
   final Message message;
 
   String _label() {
-    final from = message.fromName;
+    final from = message.fromName.isNotEmpty ? message.fromName : 'Someone';
     switch (message.action) {
       case ServiceAction.pinMessage:
         return '$from pinned a message';
       case ServiceAction.editChatTitle:
-        return '$from changed the chat title';
+        return '$from changed the chat title' +
+            (message.actionTitle != null ? ' to "${message.actionTitle}"' : '');
       case ServiceAction.editChatPhoto:
         return '$from updated the chat photo';
       case ServiceAction.deleteChatPhoto:
@@ -24,15 +25,21 @@ class ServiceMessageWidget extends StatelessWidget {
       case ServiceAction.createChannel:
         return '$from created the channel';
       case ServiceAction.inviteMembers:
-        return '$from added ${message.actionActors.join(", ")}';
+        final actors = message.actionActors.join(', ');
+        return actors.isEmpty
+            ? '$from added someone'
+            : '$from added $actors';
       case ServiceAction.removeMembers:
-        return '$from removed ${message.actionActors.join(", ")}';
+        final actors = message.actionActors.join(', ');
+        return actors.isEmpty
+            ? '$from removed someone'
+            : '$from removed $actors';
       case ServiceAction.joinedByLink:
         return '$from joined the chat';
       case ServiceAction.migrateFromGroup:
-        return 'Group migrated from a normal group';
+        return 'Group migrated from a regular group';
       case ServiceAction.migrateToSupergroup:
-        return 'Group migrated to a supergroup';
+        return 'Group upgraded to a supergroup';
       case ServiceAction.phoneCall:
         return '$from started a call';
       case ServiceAction.groupCallStarted:
@@ -49,9 +56,10 @@ class ServiceMessageWidget extends StatelessWidget {
         return '$from sent a Telegram Premium gift';
       case ServiceAction.unknown:
       case null:
-        return message.plainText.isNotEmpty
-            ? message.plainText
-            : 'Service message';
+        if (message.plainText.isNotEmpty) return message.plainText;
+        if (message.actionTitle?.isNotEmpty == true) return message.actionTitle!;
+        if (message.fromName.isNotEmpty) return '${message.fromName} updated the chat';
+        return 'Updated the chat';
     }
   }
 
