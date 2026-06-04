@@ -7,7 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-import '../../../data/models/chat.dart';
 import '../../../data/parsers/telegram_html_parser.dart';
 import '../../../data/parsers/telegram_json_parser.dart';
 import '../../../data/repositories/chat_repository.dart';
@@ -95,10 +94,17 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
       if (target.existsSync()) target.deleteSync(recursive: true);
       target.createSync(recursive: true);
 
-      final input = InputFileStream(event.path);
-      final archive = ZipDecoder().decodeStream(input);
-      extractArchiveToDisk(archive, target.path);
-      input.close();
+      final bytes = await File(event.path).readAsBytes();
+      final archive = ZipDecoder().decodeBytes(bytes);
+      for (final file in archive) {
+        final out = p.join(target.path, file.name);
+        if (file.isFile) {
+          final f = File(out)..createSync(recursive: true);
+          f.writeAsBytesSync(file.content as List<int>);
+        } else {
+          Directory(out).createSync(recursive: true);
+        }
+      }
 
       add(ImportPathRequested(target.path));
     } catch (e) {
