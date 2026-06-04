@@ -57,7 +57,9 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  bool _isSelf(Message m, Chat chat) {
+  bool _isSelf(Message m, Chat chat, int? meId) {
+    if (meId != null) return m.fromId == meId;
+    if (chat.type == ChatType.savedMessages) return true;
     if (chat.type == ChatType.personal || chat.type == ChatType.bot) {
       final fromId = m.fromId;
       if (fromId == null) return false;
@@ -96,7 +98,7 @@ class _ChatScreenState extends State<ChatScreen> {
       );
     }
 
-    final items = _buildItems(state.messages, state.chat!);
+    final items = _buildItems(state.messages, state.chat!, state.meId);
 
     return ListView.builder(
       controller: _scrollController,
@@ -125,7 +127,7 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  List<Widget> _buildItems(List<Message> messages, Chat chat) {
+  List<Widget> _buildItems(List<Message> messages, Chat chat, int? meId) {
     final widgets = <Widget>[];
 
     if (messages.isNotEmpty) {
@@ -140,7 +142,7 @@ class _ChatScreenState extends State<ChatScreen> {
       if (m.isService) {
         widgets.add(ServiceMessageWidget(message: m));
       } else {
-        final fromSelf = _isSelf(m, chat);
+        final fromSelf = _isSelf(m, chat, meId);
         final sameAsNext = next != null &&
             !next.isService &&
             next.fromId == m.fromId &&
