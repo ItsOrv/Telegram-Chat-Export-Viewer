@@ -1,0 +1,101 @@
+import 'package:flutter/material.dart';
+
+import '../../../core/theme/telegram_colors.dart';
+import '../../../core/theme/telegram_text_styles.dart';
+import '../../../core/utils/date_formatter.dart';
+import '../../../data/models/chat.dart';
+import '../../../shared/widgets/telegram_avatar.dart';
+
+class ChatListTile extends StatelessWidget {
+  const ChatListTile({super.key, required this.chat, required this.onTap});
+
+  final Chat chat;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final last = chat.lastMessageDate;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            TelegramAvatar(name: chat.name, id: chat.id, size: 54),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          chat.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TelegramTextStyles.chatListTitle,
+                        ),
+                      ),
+                      if (last != null)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 8),
+                          child: Text(
+                            DateFormatter.chatListTime(last),
+                            style: TelegramTextStyles.chatListTime.copyWith(
+                              color: TelegramColors.textSecondary,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          chat.lastMessagePreview ?? '',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TelegramTextStyles.chatListPreview.copyWith(
+                            color: TelegramColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      _badge(chat.messageCount),
+                    ],
+                  ),
+                ],
+              ),
+            )
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _badge(int count) {
+    if (count <= 0) return const SizedBox.shrink();
+    final formatted = _formatCount(count);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: TelegramColors.textSecondary.withValues(alpha: 0.4),
+        borderRadius: BorderRadius.circular(11),
+      ),
+      child: Text(
+        formatted,
+        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w500),
+      ),
+    );
+  }
+
+  String _formatCount(int n) {
+    if (n < 1000) return n.toString();
+    if (n < 1000000) return '${(n / 1000).toStringAsFixed(1)}K';
+    return '${(n / 1000000).toStringAsFixed(1)}M';
+  }
+}
