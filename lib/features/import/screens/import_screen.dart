@@ -12,7 +12,7 @@ class ImportScreen extends StatelessWidget {
   final bool standalone;
 
   Future<bool> _ensurePermission(BuildContext context) async {
-    if (!Theme.of(context).platform.toString().contains('android')) return true;
+    if (Theme.of(context).platform != TargetPlatform.android) return true;
     var status = await Permission.manageExternalStorage.status;
     if (status.isGranted) return true;
     status = await Permission.manageExternalStorage.request();
@@ -21,6 +21,24 @@ class ImportScreen extends StatelessWidget {
     if (legacy.isGranted) return true;
     legacy = await Permission.storage.request();
     return legacy.isGranted;
+  }
+
+  Future<void> _pickZip(BuildContext context) async {
+    final ok = await _ensurePermission(context);
+    if (!context.mounted) return;
+    if (!ok) {
+      _showPermissionDialog(context);
+      return;
+    }
+    final result = await FilePicker.platform.pickFiles(
+      dialogTitle: 'Select zipped export',
+      allowedExtensions: const ['zip'],
+      type: FileType.custom,
+    );
+    final path = result?.files.single.path;
+    if (path == null) return;
+    if (!context.mounted) return;
+    context.read<ImportBloc>().add(ImportZipRequested(path));
   }
 
   Future<void> _pickFolder(BuildContext context) async {
@@ -72,24 +90,6 @@ class ImportScreen extends StatelessWidget {
     if (path == null) return;
     if (!context.mounted) return;
     context.read<ImportBloc>().add(ImportPathRequested(path));
-  }
-
-  Future<void> _pickZip(BuildContext context) async {
-    final ok = await _ensurePermission(context);
-    if (!context.mounted) return;
-    if (!ok) {
-      _showPermissionDialog(context);
-      return;
-    }
-    final result = await FilePicker.platform.pickFiles(
-      dialogTitle: 'Select zipped export',
-      allowedExtensions: const ['zip'],
-      type: FileType.custom,
-    );
-    final path = result?.files.single.path;
-    if (path == null) return;
-    if (!context.mounted) return;
-    context.read<ImportBloc>().add(ImportZipRequested(path));
   }
 
   void _showPermissionDialog(BuildContext context) {
@@ -185,15 +185,14 @@ class ImportScreen extends StatelessWidget {
     final brightness = Theme.of(context).brightness;
     final accent = TelegramColors.accentOf(brightness);
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 8),
           Center(
             child: Container(
-              width: 92,
-              height: 92,
+              width: 80,
+              height: 80,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
@@ -203,57 +202,85 @@ class ImportScreen extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
-              child: Icon(Icons.cloud_upload_outlined, color: accent, size: 44),
+              child: Icon(Icons.cloud_upload_outlined, color: accent, size: 38),
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
           Text(
             'Import Telegram export',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 20,
+              fontSize: 19,
               fontWeight: FontWeight.w600,
               color: TelegramColors.textPrimaryOf(brightness),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Text(
-            'Choose a folder, a result.json, a messages.html, or a zipped export.',
+            'Choose how you want to import.',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 13.5,
               color: TelegramColors.textSecondaryOf(brightness),
-              height: 1.4,
             ),
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 18),
+          _option(
+            context,
+            icon: Icons.folder_zip_outlined,
+            title: 'Pick zipped export',
+            subtitle: 'Recommended  ·  Full media support',
+            highlighted: true,
+            onTap: () => _pickZip(context),
+          ),
+          _hint(context,
+              'Zip your entire export folder on the desktop, copy the .zip to your phone, then pick it here. Photos, videos, voice, and stickers will all be displayed.'),
+          const SizedBox(height: 6),
           _option(
             context,
             icon: Icons.folder_open_rounded,
             title: 'Pick export folder',
-            subtitle: 'Recommended for full media support',
+            subtitle: 'Needs "All files access" granted',
             onTap: () => _pickFolder(context),
           ),
           _option(
             context,
             icon: Icons.description_outlined,
-            title: 'Pick result.json',
-            subtitle: 'Telegram Desktop JSON export',
+            title: 'Pick result.json only',
+            subtitle: 'Text and links only · no media',
             onTap: () => _pickJson(context),
           ),
           _option(
             context,
             icon: Icons.html_rounded,
             title: 'Pick messages.html',
-            subtitle: 'Telegram Desktop HTML export',
+            subtitle: 'For HTML-format exports',
             onTap: () => _pickHtml(context),
           ),
-          _option(
-            context,
-            icon: Icons.folder_zip_outlined,
-            title: 'Pick zipped export',
-            subtitle: 'Works on all Android versions',
-            onTap: () => _pickZip(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _hint(BuildContext context, String text) {
+    final brightness = Theme.of(context).brightness;
+    final accent = TelegramColors.accentOf(brightness);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline_rounded, size: 14, color: accent),
+          const SizedBox(width: 6),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: 12,
+                color: TelegramColors.textSecondaryOf(brightness),
+                height: 1.4,
+              ),
+            ),
           ),
         ],
       ),
@@ -266,6 +293,7 @@ class ImportScreen extends StatelessWidget {
     required String title,
     required String subtitle,
     required VoidCallback onTap,
+    bool highlighted = false,
   }) {
     final brightness = Theme.of(context).brightness;
     final accent = TelegramColors.accentOf(brightness);
@@ -280,7 +308,11 @@ class ImportScreen extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              border: Border.all(color: divider),
+              color: highlighted ? accent.withValues(alpha: 0.06) : null,
+              border: Border.all(
+                color: highlighted ? accent : divider,
+                width: highlighted ? 1.4 : 1,
+              ),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
@@ -312,7 +344,9 @@ class ImportScreen extends StatelessWidget {
                         subtitle,
                         style: TextStyle(
                           fontSize: 12.5,
-                          color: TelegramColors.textSecondaryOf(brightness),
+                          color: highlighted
+                              ? accent
+                              : TelegramColors.textSecondaryOf(brightness),
                         ),
                       ),
                     ],
