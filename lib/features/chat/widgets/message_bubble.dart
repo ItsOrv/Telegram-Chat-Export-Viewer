@@ -4,6 +4,7 @@ import '../../../core/theme/telegram_colors.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../data/models/media_attachment.dart';
 import '../../../data/models/message.dart';
+import 'message_actions_sheet.dart';
 import 'contact_message_widget.dart';
 import 'file_message_widget.dart';
 import 'forward_header_widget.dart';
@@ -71,32 +72,35 @@ class MessageBubble extends StatelessWidget {
           constraints: BoxConstraints(
             maxWidth: MediaQuery.of(context).size.width * 0.78,
           ),
-          child: Container(
-            decoration: BoxDecoration(
-              color: bg,
-              borderRadius: _bubbleShape(),
-              boxShadow: brightness == Brightness.light
-                  ? const [
-                      BoxShadow(
-                        color: Color(0x14000000),
-                        blurRadius: 1,
-                        offset: Offset(0, 1),
-                      )
-                    ]
-                  : const [
-                      BoxShadow(
-                        color: Color(0x33000000),
-                        blurRadius: 1,
-                        offset: Offset(0, 1),
-                      )
-                    ],
-            ),
-            child: ClipRRect(
-              borderRadius: _bubbleShape(),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: _bubbleContent(brightness),
+          child: GestureDetector(
+            onLongPress: () => showMessageActions(context, message),
+            child: Container(
+              decoration: BoxDecoration(
+                color: bg,
+                borderRadius: _bubbleShape(),
+                boxShadow: brightness == Brightness.light
+                    ? const [
+                        BoxShadow(
+                          color: Color(0x14000000),
+                          blurRadius: 1,
+                          offset: Offset(0, 1),
+                        )
+                      ]
+                    : const [
+                        BoxShadow(
+                          color: Color(0x33000000),
+                          blurRadius: 1,
+                          offset: Offset(0, 1),
+                        )
+                      ],
+              ),
+              child: ClipRRect(
+                borderRadius: _bubbleShape(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: _bubbleContent(brightness),
+                ),
               ),
             ),
           ),
