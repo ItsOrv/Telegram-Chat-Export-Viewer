@@ -92,24 +92,27 @@ class ChatRepository {
   Future<List<Message>> loadPage({
     required int chatId,
     required int limit,
-    int? beforeRowId,
-    int? afterRowId,
+    int? beforeMessageId,
+    int? afterMessageId,
   }) async {
     final query = _db.select(_db.messages)..where((t) => t.chatId.equals(chatId));
-    if (beforeRowId != null) {
-      query.where((t) => t.rowId.isSmallerThanValue(beforeRowId));
-      query.orderBy([(t) => OrderingTerm(expression: t.rowId, mode: OrderingMode.desc)]);
-    } else if (afterRowId != null) {
-      query.where((t) => t.rowId.isBiggerThanValue(afterRowId));
-      query.orderBy([(t) => OrderingTerm(expression: t.rowId, mode: OrderingMode.asc)]);
+    if (beforeMessageId != null) {
+      query.where((t) => t.messageId.isSmallerThanValue(beforeMessageId));
+      query.orderBy(
+          [(t) => OrderingTerm(expression: t.messageId, mode: OrderingMode.desc)]);
+    } else if (afterMessageId != null) {
+      query.where((t) => t.messageId.isBiggerThanValue(afterMessageId));
+      query.orderBy(
+          [(t) => OrderingTerm(expression: t.messageId, mode: OrderingMode.asc)]);
     } else {
-      query.orderBy([(t) => OrderingTerm(expression: t.rowId, mode: OrderingMode.desc)]);
+      query.orderBy(
+          [(t) => OrderingTerm(expression: t.messageId, mode: OrderingMode.desc)]);
     }
     query.limit(limit);
     final rows = await query.get();
-    final ordered = beforeRowId == null && afterRowId == null
+    final ordered = beforeMessageId == null && afterMessageId == null
         ? rows.reversed.toList()
-        : rows;
+        : rows.reversed.toList();
     return ordered.map(_messageFromRow).toList();
   }
 
