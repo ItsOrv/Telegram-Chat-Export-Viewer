@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/telegram_colors.dart';
-import '../../../core/theme/telegram_text_styles.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../data/models/media_attachment.dart';
 import '../../../data/models/message.dart';
@@ -31,96 +30,125 @@ class MessageBubble extends StatelessWidget {
   final bool showSender;
   final bool tail;
 
-  bool get _isSticker =>
-      message.media?.type == MediaType.sticker ||
-      message.media?.type == MediaType.videoMessage;
+  bool get _isSticker => message.media?.type == MediaType.sticker;
+  bool get _isRoundVideo => message.media?.type == MediaType.videoMessage;
+  bool get _isTransparent => _isSticker || _isRoundVideo;
 
   @override
   Widget build(BuildContext context) {
-    if (_isSticker) {
+    final brightness = Theme.of(context).brightness;
+
+    if (_isTransparent) {
       return Padding(
         padding: EdgeInsets.only(
-          left: fromSelf ? 60 : 6,
-          right: fromSelf ? 6 : 60,
+          left: fromSelf ? 60 : 8,
+          right: fromSelf ? 8 : 60,
           top: 2,
           bottom: tail ? 6 : 1,
         ),
         child: Row(
           mainAxisAlignment:
               fromSelf ? MainAxisAlignment.end : MainAxisAlignment.start,
-          children: [_buildMedia(context)],
+          children: [_buildMedia()],
         ),
       );
     }
 
-    final bg = fromSelf ? TelegramColors.bubbleOut : TelegramColors.bubbleIn;
-    final borderRadius = _bubbleShape();
+    final bg = fromSelf
+        ? TelegramColors.bubbleOutOf(brightness)
+        : TelegramColors.bubbleInOf(brightness);
 
     return Padding(
       padding: EdgeInsets.only(
-        left: fromSelf ? 60 : 8,
-        right: fromSelf ? 8 : 60,
+        left: fromSelf ? 56 : 8,
+        right: fromSelf ? 8 : 56,
         top: showSender ? 4 : 1,
         bottom: tail ? 4 : 1,
       ),
-      child: Row(
-        mainAxisAlignment:
-            fromSelf ? MainAxisAlignment.end : MainAxisAlignment.start,
-        children: [
-          Flexible(
-            child: Container(
-              decoration: BoxDecoration(
-                color: bg,
-                borderRadius: borderRadius,
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x14000000),
-                    blurRadius: 1,
-                    offset: Offset(0, 1),
-                  )
-                ],
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+      child: Align(
+        alignment: fromSelf ? Alignment.centerRight : Alignment.centerLeft,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.of(context).size.width * 0.78,
+          ),
+          child: Container(
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: _bubbleShape(),
+              boxShadow: brightness == Brightness.light
+                  ? const [
+                      BoxShadow(
+                        color: Color(0x14000000),
+                        blurRadius: 1,
+                        offset: Offset(0, 1),
+                      )
+                    ]
+                  : const [
+                      BoxShadow(
+                        color: Color(0x33000000),
+                        blurRadius: 1,
+                        offset: Offset(0, 1),
+                      )
+                    ],
+            ),
+            child: ClipRRect(
+              borderRadius: _bubbleShape(),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
-                children: _bubbleContent(),
+                children: _bubbleContent(brightness),
               ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }
 
   BorderRadius _bubbleShape() {
-    const r = Radius.circular(14);
-    const sharp = Radius.circular(4);
+    const big = Radius.circular(14);
+    const small = Radius.circular(4);
     if (fromSelf) {
       return BorderRadius.only(
-        topLeft: r,
-        topRight: r,
-        bottomLeft: r,
-        bottomRight: tail ? sharp : r,
+        topLeft: big,
+        topRight: big,
+        bottomLeft: big,
+        bottomRight: tail ? small : big,
       );
     }
     return BorderRadius.only(
-      topLeft: r,
-      topRight: r,
-      bottomLeft: tail ? sharp : r,
-      bottomRight: r,
+      topLeft: big,
+      topRight: big,
+      bottomLeft: tail ? small : big,
+      bottomRight: big,
     );
   }
 
-  List<Widget> _bubbleContent() {
+  List<Widget> _bubbleContent(Brightness brightness) {
     final widgets = <Widget>[];
+    final media = message.media;
+    final hasFullWidthMedia = media != null &&
+        (media.type == MediaType.photo ||
+            media.type == MediaType.video ||
+            media.type == MediaType.animation);
 
-    if (showSender && !fromSelf && message.fromName.isNotEmpty && (message.fromId ?? 0) != 0) {
-      widgets.add(Padding(
+    if (hasFullWidthMedia) {
+      widgets.add(_buildMedia());
+    }
+
+    final inner = <Widget>[];
+
+    if (showSender &&
+        !fromSelf &&
+        message.fromName.isNotEmpty &&
+        (message.fromId ?? 0) != 0) {
+      inner.add(Padding(
         padding: const EdgeInsets.only(bottom: 2),
         child: Text(
           message.fromName,
-          style: TelegramTextStyles.senderName.copyWith(
+          style: TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w600,
             color: TelegramColors.senderColorFor(message.fromId ?? 0),
           ),
         ),
@@ -128,35 +156,65 @@ class MessageBubble extends StatelessWidget {
     }
 
     if (message.isForwarded) {
-      widgets.add(ForwardHeaderWidget(from: message.forwardedFrom ?? ''));
+      inner.add(ForwardHeaderWidget(
+        from: message.forwardedFrom ?? '',
+        darkMode: brightness == Brightness.dark,
+      ));
     }
 
     if (message.isReply) {
-      widgets.add(ReplyPreviewWidget(
+      inner.add(ReplyPreviewWidget(
         senderName: 'In reply to',
         preview: '#${message.replyToId}',
         fromSelf: fromSelf,
+        darkMode: brightness == Brightness.dark,
       ));
     }
 
-    final media = message.media;
-    if (media != null) widgets.add(_buildMedia(null));
-    if (message.hasContact) widgets.add(ContactMessageWidget(contact: message.contact!));
-    if (message.hasLocation) widgets.add(LocationMessageWidget(location: message.location!));
-    if (message.hasPoll) widgets.add(PollMessageWidget(poll: message.poll!));
+    if (media != null && !hasFullWidthMedia) {
+      inner.add(_buildMedia());
+    }
+    if (message.hasContact) {
+      inner.add(ContactMessageWidget(contact: message.contact!));
+    }
+    if (message.hasLocation) {
+      inner.add(LocationMessageWidget(location: message.location!));
+    }
+    if (message.hasPoll) {
+      inner.add(PollMessageWidget(poll: message.poll!));
+    }
 
     if (message.entities.isNotEmpty) {
-      widgets.add(Padding(
-        padding: EdgeInsets.only(top: widgets.isNotEmpty ? 4 : 0),
-        child: TextMessageWidget(entities: message.entities, fromSelf: fromSelf),
+      inner.add(Padding(
+        padding: EdgeInsets.only(top: inner.isNotEmpty ? 4 : 0),
+        child: TextMessageWidget(
+          entities: message.entities,
+          fromSelf: fromSelf,
+          darkMode: brightness == Brightness.dark,
+        ),
       ));
     }
 
-    widgets.add(_buildFooter());
+    inner.add(_buildFooter(brightness));
+
+    widgets.add(Padding(
+      padding: EdgeInsets.fromLTRB(
+        hasFullWidthMedia ? 9 : 9,
+        hasFullWidthMedia ? 6 : 6,
+        9,
+        6,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: inner,
+      ),
+    ));
+
     return widgets;
   }
 
-  Widget _buildMedia(BuildContext? context) {
+  Widget _buildMedia() {
     final media = message.media!;
     switch (media.type) {
       case MediaType.photo:
@@ -180,9 +238,11 @@ class MessageBubble extends StatelessWidget {
     }
   }
 
-  Widget _buildFooter() {
+  Widget _buildFooter(Brightness brightness) {
     final time = DateFormatter.messageTime(message.date);
-    final color = fromSelf ? TelegramColors.timeOut : TelegramColors.timeIn;
+    final color = fromSelf
+        ? TelegramColors.timeOutOf(brightness)
+        : TelegramColors.timeInOf(brightness);
     return Padding(
       padding: const EdgeInsets.only(top: 2),
       child: Row(
@@ -190,10 +250,13 @@ class MessageBubble extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           if (message.editedDate != null) ...[
-            Icon(Icons.edit_outlined, size: 11, color: color),
-            const SizedBox(width: 3),
+            Text('edited',
+                style: TextStyle(
+                    fontSize: 11, color: color, fontStyle: FontStyle.italic)),
+            const SizedBox(width: 4),
           ],
-          Text(time, style: TelegramTextStyles.time.copyWith(color: color)),
+          Text(time,
+              style: TextStyle(fontSize: 11, color: color, height: 1.0)),
         ],
       ),
     );
