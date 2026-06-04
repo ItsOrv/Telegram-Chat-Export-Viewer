@@ -110,8 +110,8 @@ class MessageBubble extends StatelessWidget {
   }
 
   BorderRadius _bubbleShape() {
-    const big = Radius.circular(14);
-    const small = Radius.circular(4);
+    const big = Radius.circular(16);
+    const small = Radius.circular(3);
     if (fromSelf) {
       return BorderRadius.only(
         topLeft: big,
@@ -142,10 +142,8 @@ class MessageBubble extends StatelessWidget {
 
     final inner = <Widget>[];
 
-    if (showSender &&
-        !fromSelf &&
-        message.fromName.isNotEmpty &&
-        (message.fromId ?? 0) != 0) {
+    if (showSender && !fromSelf && message.fromName.isNotEmpty) {
+      final colorSeed = message.fromId ?? message.fromName.hashCode;
       inner.add(Padding(
         padding: const EdgeInsets.only(bottom: 2),
         child: Text(
@@ -153,7 +151,7 @@ class MessageBubble extends StatelessWidget {
           style: TextStyle(
             fontSize: 13.5,
             fontWeight: FontWeight.w600,
-            color: TelegramColors.senderColorFor(message.fromId ?? 0),
+            color: TelegramColors.senderColorFor(colorSeed),
           ),
         ),
       ));

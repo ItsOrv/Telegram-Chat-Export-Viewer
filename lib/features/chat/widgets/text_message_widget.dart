@@ -123,9 +123,9 @@ class TextMessageWidget extends StatelessWidget {
       );
     }
 
-    return RichText(
+    return SelectableText.rich(
+      TextSpan(children: entities.map(_spanFor).toList()),
       textDirection: _direction(fullText),
-      text: TextSpan(children: entities.map(_spanFor).toList()),
     );
   }
 }
