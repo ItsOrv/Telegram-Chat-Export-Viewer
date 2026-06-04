@@ -26,7 +26,12 @@ class ChatListTile extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              TelegramAvatar(name: chat.name, id: chat.id, size: 56),
+              TelegramAvatar(
+                name: chat.name,
+                id: chat.id,
+                size: 56,
+                photoPath: chat.photoPath,
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

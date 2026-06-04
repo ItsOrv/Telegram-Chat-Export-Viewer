@@ -81,6 +81,17 @@ class $ChatsTable extends Chats with TableInfo<$ChatsTable, ChatRow> {
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _photoPathMeta = const VerificationMeta(
+    'photoPath',
+  );
+  @override
+  late final GeneratedColumn<String> photoPath = GeneratedColumn<String>(
+    'photo_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _importedAtMeta = const VerificationMeta(
     'importedAt',
   );
@@ -102,6 +113,7 @@ class $ChatsTable extends Chats with TableInfo<$ChatsTable, ChatRow> {
     messageCount,
     lastMessageDate,
     lastMessagePreview,
+    photoPath,
     importedAt,
   ];
   @override
@@ -170,6 +182,12 @@ class $ChatsTable extends Chats with TableInfo<$ChatsTable, ChatRow> {
         ),
       );
     }
+    if (data.containsKey('photo_path')) {
+      context.handle(
+        _photoPathMeta,
+        photoPath.isAcceptableOrUnknown(data['photo_path']!, _photoPathMeta),
+      );
+    }
     if (data.containsKey('imported_at')) {
       context.handle(
         _importedAtMeta,
@@ -213,6 +231,10 @@ class $ChatsTable extends Chats with TableInfo<$ChatsTable, ChatRow> {
         DriftSqlType.string,
         data['${effectivePrefix}last_message_preview'],
       ),
+      photoPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}photo_path'],
+      ),
       importedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}imported_at'],
@@ -234,6 +256,7 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
   final int messageCount;
   final DateTime? lastMessageDate;
   final String? lastMessagePreview;
+  final String? photoPath;
   final DateTime importedAt;
   const ChatRow({
     required this.id,
@@ -243,6 +266,7 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
     required this.messageCount,
     this.lastMessageDate,
     this.lastMessagePreview,
+    this.photoPath,
     required this.importedAt,
   });
   @override
@@ -258,6 +282,9 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
     }
     if (!nullToAbsent || lastMessagePreview != null) {
       map['last_message_preview'] = Variable<String>(lastMessagePreview);
+    }
+    if (!nullToAbsent || photoPath != null) {
+      map['photo_path'] = Variable<String>(photoPath);
     }
     map['imported_at'] = Variable<DateTime>(importedAt);
     return map;
@@ -276,6 +303,9 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
       lastMessagePreview: lastMessagePreview == null && nullToAbsent
           ? const Value.absent()
           : Value(lastMessagePreview),
+      photoPath: photoPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(photoPath),
       importedAt: Value(importedAt),
     );
   }
@@ -295,6 +325,7 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
       lastMessagePreview: serializer.fromJson<String?>(
         json['lastMessagePreview'],
       ),
+      photoPath: serializer.fromJson<String?>(json['photoPath']),
       importedAt: serializer.fromJson<DateTime>(json['importedAt']),
     );
   }
@@ -309,6 +340,7 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
       'messageCount': serializer.toJson<int>(messageCount),
       'lastMessageDate': serializer.toJson<DateTime?>(lastMessageDate),
       'lastMessagePreview': serializer.toJson<String?>(lastMessagePreview),
+      'photoPath': serializer.toJson<String?>(photoPath),
       'importedAt': serializer.toJson<DateTime>(importedAt),
     };
   }
@@ -321,6 +353,7 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
     int? messageCount,
     Value<DateTime?> lastMessageDate = const Value.absent(),
     Value<String?> lastMessagePreview = const Value.absent(),
+    Value<String?> photoPath = const Value.absent(),
     DateTime? importedAt,
   }) => ChatRow(
     id: id ?? this.id,
@@ -334,6 +367,7 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
     lastMessagePreview: lastMessagePreview.present
         ? lastMessagePreview.value
         : this.lastMessagePreview,
+    photoPath: photoPath.present ? photoPath.value : this.photoPath,
     importedAt: importedAt ?? this.importedAt,
   );
   ChatRow copyWithCompanion(ChatsCompanion data) {
@@ -353,6 +387,7 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
       lastMessagePreview: data.lastMessagePreview.present
           ? data.lastMessagePreview.value
           : this.lastMessagePreview,
+      photoPath: data.photoPath.present ? data.photoPath.value : this.photoPath,
       importedAt: data.importedAt.present
           ? data.importedAt.value
           : this.importedAt,
@@ -369,6 +404,7 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
           ..write('messageCount: $messageCount, ')
           ..write('lastMessageDate: $lastMessageDate, ')
           ..write('lastMessagePreview: $lastMessagePreview, ')
+          ..write('photoPath: $photoPath, ')
           ..write('importedAt: $importedAt')
           ..write(')'))
         .toString();
@@ -383,6 +419,7 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
     messageCount,
     lastMessageDate,
     lastMessagePreview,
+    photoPath,
     importedAt,
   );
   @override
@@ -396,6 +433,7 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
           other.messageCount == this.messageCount &&
           other.lastMessageDate == this.lastMessageDate &&
           other.lastMessagePreview == this.lastMessagePreview &&
+          other.photoPath == this.photoPath &&
           other.importedAt == this.importedAt);
 }
 
@@ -407,6 +445,7 @@ class ChatsCompanion extends UpdateCompanion<ChatRow> {
   final Value<int> messageCount;
   final Value<DateTime?> lastMessageDate;
   final Value<String?> lastMessagePreview;
+  final Value<String?> photoPath;
   final Value<DateTime> importedAt;
   const ChatsCompanion({
     this.id = const Value.absent(),
@@ -416,6 +455,7 @@ class ChatsCompanion extends UpdateCompanion<ChatRow> {
     this.messageCount = const Value.absent(),
     this.lastMessageDate = const Value.absent(),
     this.lastMessagePreview = const Value.absent(),
+    this.photoPath = const Value.absent(),
     this.importedAt = const Value.absent(),
   });
   ChatsCompanion.insert({
@@ -426,6 +466,7 @@ class ChatsCompanion extends UpdateCompanion<ChatRow> {
     this.messageCount = const Value.absent(),
     this.lastMessageDate = const Value.absent(),
     this.lastMessagePreview = const Value.absent(),
+    this.photoPath = const Value.absent(),
     this.importedAt = const Value.absent(),
   }) : name = Value(name),
        type = Value(type),
@@ -438,6 +479,7 @@ class ChatsCompanion extends UpdateCompanion<ChatRow> {
     Expression<int>? messageCount,
     Expression<DateTime>? lastMessageDate,
     Expression<String>? lastMessagePreview,
+    Expression<String>? photoPath,
     Expression<DateTime>? importedAt,
   }) {
     return RawValuesInsertable({
@@ -449,6 +491,7 @@ class ChatsCompanion extends UpdateCompanion<ChatRow> {
       if (lastMessageDate != null) 'last_message_date': lastMessageDate,
       if (lastMessagePreview != null)
         'last_message_preview': lastMessagePreview,
+      if (photoPath != null) 'photo_path': photoPath,
       if (importedAt != null) 'imported_at': importedAt,
     });
   }
@@ -461,6 +504,7 @@ class ChatsCompanion extends UpdateCompanion<ChatRow> {
     Value<int>? messageCount,
     Value<DateTime?>? lastMessageDate,
     Value<String?>? lastMessagePreview,
+    Value<String?>? photoPath,
     Value<DateTime>? importedAt,
   }) {
     return ChatsCompanion(
@@ -471,6 +515,7 @@ class ChatsCompanion extends UpdateCompanion<ChatRow> {
       messageCount: messageCount ?? this.messageCount,
       lastMessageDate: lastMessageDate ?? this.lastMessageDate,
       lastMessagePreview: lastMessagePreview ?? this.lastMessagePreview,
+      photoPath: photoPath ?? this.photoPath,
       importedAt: importedAt ?? this.importedAt,
     );
   }
@@ -499,6 +544,9 @@ class ChatsCompanion extends UpdateCompanion<ChatRow> {
     if (lastMessagePreview.present) {
       map['last_message_preview'] = Variable<String>(lastMessagePreview.value);
     }
+    if (photoPath.present) {
+      map['photo_path'] = Variable<String>(photoPath.value);
+    }
     if (importedAt.present) {
       map['imported_at'] = Variable<DateTime>(importedAt.value);
     }
@@ -515,6 +563,7 @@ class ChatsCompanion extends UpdateCompanion<ChatRow> {
           ..write('messageCount: $messageCount, ')
           ..write('lastMessageDate: $lastMessageDate, ')
           ..write('lastMessagePreview: $lastMessagePreview, ')
+          ..write('photoPath: $photoPath, ')
           ..write('importedAt: $importedAt')
           ..write(')'))
         .toString();
@@ -548,9 +597,6 @@ class $MessagesTable extends Messages
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES chats (id) ON DELETE CASCADE',
-    ),
   );
   static const VerificationMeta _messageIdMeta = const VerificationMeta(
     'messageId',
@@ -1814,16 +1860,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [chats, messages];
-  @override
-  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
-    WritePropagation(
-      on: TableUpdateQuery.onTableName(
-        'chats',
-        limitUpdateKind: UpdateKind.delete,
-      ),
-      result: [TableUpdate('messages', kind: UpdateKind.delete)],
-    ),
-  ]);
 }
 
 typedef $$ChatsTableCreateCompanionBuilder =
@@ -1835,6 +1871,7 @@ typedef $$ChatsTableCreateCompanionBuilder =
       Value<int> messageCount,
       Value<DateTime?> lastMessageDate,
       Value<String?> lastMessagePreview,
+      Value<String?> photoPath,
       Value<DateTime> importedAt,
     });
 typedef $$ChatsTableUpdateCompanionBuilder =
@@ -1846,31 +1883,9 @@ typedef $$ChatsTableUpdateCompanionBuilder =
       Value<int> messageCount,
       Value<DateTime?> lastMessageDate,
       Value<String?> lastMessagePreview,
+      Value<String?> photoPath,
       Value<DateTime> importedAt,
     });
-
-final class $$ChatsTableReferences
-    extends BaseReferences<_$AppDatabase, $ChatsTable, ChatRow> {
-  $$ChatsTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static MultiTypedResultKey<$MessagesTable, List<MessageRow>>
-  _messagesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
-    db.messages,
-    aliasName: $_aliasNameGenerator(db.chats.id, db.messages.chatId),
-  );
-
-  $$MessagesTableProcessedTableManager get messagesRefs {
-    final manager = $$MessagesTableTableManager(
-      $_db,
-      $_db.messages,
-    ).filter((f) => f.chatId.id.sqlEquals($_itemColumn<int>('id')!));
-
-    final cache = $_typedResult.readTableOrNull(_messagesRefsTable($_db));
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: cache),
-    );
-  }
-}
 
 class $$ChatsTableFilterComposer extends Composer<_$AppDatabase, $ChatsTable> {
   $$ChatsTableFilterComposer({
@@ -1915,35 +1930,15 @@ class $$ChatsTableFilterComposer extends Composer<_$AppDatabase, $ChatsTable> {
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get photoPath => $composableBuilder(
+    column: $table.photoPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<DateTime> get importedAt => $composableBuilder(
     column: $table.importedAt,
     builder: (column) => ColumnFilters(column),
   );
-
-  Expression<bool> messagesRefs(
-    Expression<bool> Function($$MessagesTableFilterComposer f) f,
-  ) {
-    final $$MessagesTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.messages,
-      getReferencedColumn: (t) => t.chatId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$MessagesTableFilterComposer(
-            $db: $db,
-            $table: $db.messages,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
 }
 
 class $$ChatsTableOrderingComposer
@@ -1987,6 +1982,11 @@ class $$ChatsTableOrderingComposer
 
   ColumnOrderings<String> get lastMessagePreview => $composableBuilder(
     column: $table.lastMessagePreview,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get photoPath => $composableBuilder(
+    column: $table.photoPath,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -2034,35 +2034,13 @@ class $$ChatsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get photoPath =>
+      $composableBuilder(column: $table.photoPath, builder: (column) => column);
+
   GeneratedColumn<DateTime> get importedAt => $composableBuilder(
     column: $table.importedAt,
     builder: (column) => column,
   );
-
-  Expression<T> messagesRefs<T extends Object>(
-    Expression<T> Function($$MessagesTableAnnotationComposer a) f,
-  ) {
-    final $$MessagesTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.id,
-      referencedTable: $db.messages,
-      getReferencedColumn: (t) => t.chatId,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$MessagesTableAnnotationComposer(
-            $db: $db,
-            $table: $db.messages,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return f(composer);
-  }
 }
 
 class $$ChatsTableTableManager
@@ -2076,9 +2054,9 @@ class $$ChatsTableTableManager
           $$ChatsTableAnnotationComposer,
           $$ChatsTableCreateCompanionBuilder,
           $$ChatsTableUpdateCompanionBuilder,
-          (ChatRow, $$ChatsTableReferences),
+          (ChatRow, BaseReferences<_$AppDatabase, $ChatsTable, ChatRow>),
           ChatRow,
-          PrefetchHooks Function({bool messagesRefs})
+          PrefetchHooks Function()
         > {
   $$ChatsTableTableManager(_$AppDatabase db, $ChatsTable table)
     : super(
@@ -2100,6 +2078,7 @@ class $$ChatsTableTableManager
                 Value<int> messageCount = const Value.absent(),
                 Value<DateTime?> lastMessageDate = const Value.absent(),
                 Value<String?> lastMessagePreview = const Value.absent(),
+                Value<String?> photoPath = const Value.absent(),
                 Value<DateTime> importedAt = const Value.absent(),
               }) => ChatsCompanion(
                 id: id,
@@ -2109,6 +2088,7 @@ class $$ChatsTableTableManager
                 messageCount: messageCount,
                 lastMessageDate: lastMessageDate,
                 lastMessagePreview: lastMessagePreview,
+                photoPath: photoPath,
                 importedAt: importedAt,
               ),
           createCompanionCallback:
@@ -2120,6 +2100,7 @@ class $$ChatsTableTableManager
                 Value<int> messageCount = const Value.absent(),
                 Value<DateTime?> lastMessageDate = const Value.absent(),
                 Value<String?> lastMessagePreview = const Value.absent(),
+                Value<String?> photoPath = const Value.absent(),
                 Value<DateTime> importedAt = const Value.absent(),
               }) => ChatsCompanion.insert(
                 id: id,
@@ -2129,36 +2110,13 @@ class $$ChatsTableTableManager
                 messageCount: messageCount,
                 lastMessageDate: lastMessageDate,
                 lastMessagePreview: lastMessagePreview,
+                photoPath: photoPath,
                 importedAt: importedAt,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) =>
-                    (e.readTable(table), $$ChatsTableReferences(db, table, e)),
-              )
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback: ({messagesRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (messagesRefs) db.messages],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (messagesRefs)
-                    await $_getPrefetchedData<ChatRow, $ChatsTable, MessageRow>(
-                      currentTable: table,
-                      referencedTable: $$ChatsTableReferences
-                          ._messagesRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$ChatsTableReferences(db, table, p0).messagesRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.chatId == item.id),
-                      typedResults: items,
-                    ),
-                ];
-              },
-            );
-          },
+          prefetchHooksCallback: null,
         ),
       );
 }
@@ -2173,9 +2131,9 @@ typedef $$ChatsTableProcessedTableManager =
       $$ChatsTableAnnotationComposer,
       $$ChatsTableCreateCompanionBuilder,
       $$ChatsTableUpdateCompanionBuilder,
-      (ChatRow, $$ChatsTableReferences),
+      (ChatRow, BaseReferences<_$AppDatabase, $ChatsTable, ChatRow>),
       ChatRow,
-      PrefetchHooks Function({bool messagesRefs})
+      PrefetchHooks Function()
     >;
 typedef $$MessagesTableCreateCompanionBuilder =
     MessagesCompanion Function({
@@ -2230,29 +2188,6 @@ typedef $$MessagesTableUpdateCompanionBuilder =
       Value<bool> pinned,
     });
 
-final class $$MessagesTableReferences
-    extends BaseReferences<_$AppDatabase, $MessagesTable, MessageRow> {
-  $$MessagesTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static $ChatsTable _chatIdTable(_$AppDatabase db) => db.chats.createAlias(
-    $_aliasNameGenerator(db.messages.chatId, db.chats.id),
-  );
-
-  $$ChatsTableProcessedTableManager get chatId {
-    final $_column = $_itemColumn<int>('chat_id')!;
-
-    final manager = $$ChatsTableTableManager(
-      $_db,
-      $_db.chats,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_chatIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-}
-
 class $$MessagesTableFilterComposer
     extends Composer<_$AppDatabase, $MessagesTable> {
   $$MessagesTableFilterComposer({
@@ -2264,6 +2199,11 @@ class $$MessagesTableFilterComposer
   });
   ColumnFilters<int> get rowId => $composableBuilder(
     column: $table.rowId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get chatId => $composableBuilder(
+    column: $table.chatId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2371,29 +2311,6 @@ class $$MessagesTableFilterComposer
     column: $table.pinned,
     builder: (column) => ColumnFilters(column),
   );
-
-  $$ChatsTableFilterComposer get chatId {
-    final $$ChatsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.chatId,
-      referencedTable: $db.chats,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$ChatsTableFilterComposer(
-            $db: $db,
-            $table: $db.chats,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
 }
 
 class $$MessagesTableOrderingComposer
@@ -2407,6 +2324,11 @@ class $$MessagesTableOrderingComposer
   });
   ColumnOrderings<int> get rowId => $composableBuilder(
     column: $table.rowId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get chatId => $composableBuilder(
+    column: $table.chatId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -2514,29 +2436,6 @@ class $$MessagesTableOrderingComposer
     column: $table.pinned,
     builder: (column) => ColumnOrderings(column),
   );
-
-  $$ChatsTableOrderingComposer get chatId {
-    final $$ChatsTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.chatId,
-      referencedTable: $db.chats,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$ChatsTableOrderingComposer(
-            $db: $db,
-            $table: $db.chats,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
 }
 
 class $$MessagesTableAnnotationComposer
@@ -2550,6 +2449,9 @@ class $$MessagesTableAnnotationComposer
   });
   GeneratedColumn<int> get rowId =>
       $composableBuilder(column: $table.rowId, builder: (column) => column);
+
+  GeneratedColumn<int> get chatId =>
+      $composableBuilder(column: $table.chatId, builder: (column) => column);
 
   GeneratedColumn<int> get messageId =>
       $composableBuilder(column: $table.messageId, builder: (column) => column);
@@ -2631,29 +2533,6 @@ class $$MessagesTableAnnotationComposer
 
   GeneratedColumn<bool> get pinned =>
       $composableBuilder(column: $table.pinned, builder: (column) => column);
-
-  $$ChatsTableAnnotationComposer get chatId {
-    final $$ChatsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.chatId,
-      referencedTable: $db.chats,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$ChatsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.chats,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
 }
 
 class $$MessagesTableTableManager
@@ -2667,9 +2546,12 @@ class $$MessagesTableTableManager
           $$MessagesTableAnnotationComposer,
           $$MessagesTableCreateCompanionBuilder,
           $$MessagesTableUpdateCompanionBuilder,
-          (MessageRow, $$MessagesTableReferences),
+          (
+            MessageRow,
+            BaseReferences<_$AppDatabase, $MessagesTable, MessageRow>,
+          ),
           MessageRow,
-          PrefetchHooks Function({bool chatId})
+          PrefetchHooks Function()
         > {
   $$MessagesTableTableManager(_$AppDatabase db, $MessagesTable table)
     : super(
@@ -2783,54 +2665,9 @@ class $$MessagesTableTableManager
                 pinned: pinned,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable(table),
-                  $$MessagesTableReferences(db, table, e),
-                ),
-              )
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback: ({chatId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (chatId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.chatId,
-                                referencedTable: $$MessagesTableReferences
-                                    ._chatIdTable(db),
-                                referencedColumn: $$MessagesTableReferences
-                                    ._chatIdTable(db)
-                                    .id,
-                              )
-                              as T;
-                    }
-
-                    return state;
-                  },
-              getPrefetchedDataCallback: (items) async {
-                return [];
-              },
-            );
-          },
+          prefetchHooksCallback: null,
         ),
       );
 }
@@ -2845,9 +2682,9 @@ typedef $$MessagesTableProcessedTableManager =
       $$MessagesTableAnnotationComposer,
       $$MessagesTableCreateCompanionBuilder,
       $$MessagesTableUpdateCompanionBuilder,
-      (MessageRow, $$MessagesTableReferences),
+      (MessageRow, BaseReferences<_$AppDatabase, $MessagesTable, MessageRow>),
       MessageRow,
-      PrefetchHooks Function({bool chatId})
+      PrefetchHooks Function()
     >;
 
 class $AppDatabaseManager {
