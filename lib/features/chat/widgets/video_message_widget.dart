@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/theme/telegram_colors.dart';
 import '../../../data/models/media_attachment.dart';
 
 class VideoMessageWidget extends StatelessWidget {
