@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.tereader.te_reader"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
