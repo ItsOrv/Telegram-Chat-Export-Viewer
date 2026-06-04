@@ -15,43 +15,57 @@ class PhotoMessageWidget extends StatelessWidget {
     final w = media.width;
     final h = media.height;
     if (w == null || h == null || w == 0 || h == 0) return 1.4;
-    return w / h;
+    return (w / h).clamp(0.5, 2.5);
   }
 
   @override
   Widget build(BuildContext context) {
     final path = media.path;
-    if (path == null || !File(path).existsSync()) {
-      return _placeholder();
-    }
+    final exists = path != null && File(path).existsSync();
+    if (!exists) return _placeholder(context);
+
     return GestureDetector(
       onTap: () => context.push('/photo?path=${Uri.encodeQueryComponent(path)}'),
       child: Hero(
         tag: path,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 320),
-            child: AspectRatio(
-              aspectRatio: _aspect().clamp(0.5, 2.5),
-              child: Image.file(File(path), fit: BoxFit.cover),
-            ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 320),
+          child: AspectRatio(
+            aspectRatio: _aspect(),
+            child: Image.file(File(path), fit: BoxFit.cover),
           ),
         ),
       ),
     );
   }
 
-  Widget _placeholder() {
-    return Container(
-      width: 220,
-      height: 160,
-      decoration: BoxDecoration(
-        color: TelegramColors.textSecondary.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(10),
+  Widget _placeholder(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    final color = TelegramColors.textSecondaryOf(brightness);
+    return AspectRatio(
+      aspectRatio: _aspect(),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 140, maxHeight: 260),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.12),
+        ),
+        alignment: Alignment.center,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.image_outlined, color: color, size: 38),
+            const SizedBox(height: 6),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                'Photo unavailable',
+                style: TextStyle(color: color, fontSize: 12),
+                textAlign: TextAlign.center,
+              ),
+            )
+          ],
+        ),
       ),
-      alignment: Alignment.center,
-      child: const Icon(Icons.image_not_supported_outlined, color: Colors.white),
     );
   }
 }
