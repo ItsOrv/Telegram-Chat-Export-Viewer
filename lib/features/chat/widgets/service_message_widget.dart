@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/telegram_colors.dart';
-import '../../../core/theme/telegram_text_styles.dart';
 import '../../../data/models/message.dart';
 
 class ServiceMessageWidget extends StatelessWidget {
@@ -58,16 +57,25 @@ class ServiceMessageWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 32),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 4),
           decoration: BoxDecoration(
-            color: TelegramColors.serviceMessage,
+            color: TelegramColors.serviceMessageOf(brightness),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Text(_label(), style: TelegramTextStyles.serviceMessage),
+          child: Text(
+            _label(),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w500,
+              color: Colors.white,
+            ),
+          ),
         ),
       ),
     );
