@@ -14,8 +14,10 @@ class ServiceMessageWidget extends StatelessWidget {
       case ServiceAction.pinMessage:
         return '$from pinned a message';
       case ServiceAction.editChatTitle:
-        return '$from changed the chat title' +
-            (message.actionTitle != null ? ' to "${message.actionTitle}"' : '');
+        final newTitle = message.actionTitle;
+        return newTitle != null
+            ? '$from changed the chat title to "$newTitle"'
+            : '$from changed the chat title';
       case ServiceAction.editChatPhoto:
         return '$from updated the chat photo';
       case ServiceAction.deleteChatPhoto:

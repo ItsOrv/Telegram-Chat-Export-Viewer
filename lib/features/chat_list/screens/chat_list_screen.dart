@@ -86,7 +86,24 @@ class _ChatListScreenState extends State<ChatListScreen> {
             icon: const Icon(Icons.search_rounded),
             onPressed: () => context.push('/search'),
           ),
-          const SizedBox(width: 4),
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.more_vert_rounded),
+            onSelected: (value) {
+              if (value == 'settings') context.push('/settings');
+            },
+            itemBuilder: (_) => const [
+              PopupMenuItem(
+                value: 'settings',
+                child: Row(
+                  children: [
+                    Icon(Icons.settings_outlined, size: 20),
+                    SizedBox(width: 12),
+                    Text('Settings'),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ],
       ),
       body: BlocListener<ImportBloc, ImportState>(
