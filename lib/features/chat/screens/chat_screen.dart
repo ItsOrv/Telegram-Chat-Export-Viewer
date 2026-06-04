@@ -128,6 +128,10 @@ class _ChatScreenState extends State<ChatScreen> {
   List<Widget> _buildItems(List<Message> messages, Chat chat) {
     final widgets = <Widget>[];
 
+    if (messages.isNotEmpty) {
+      widgets.add(DateSeparatorWidget(date: messages.first.date));
+    }
+
     for (var i = 0; i < messages.length; i++) {
       final m = messages[i];
       final prev = i > 0 ? messages[i - 1] : null;
@@ -156,10 +160,6 @@ class _ChatScreenState extends State<ChatScreen> {
       if (next != null && !DateFormatter.sameDay(m.date, next.date)) {
         widgets.add(DateSeparatorWidget(date: next.date));
       }
-    }
-
-    if (messages.isNotEmpty) {
-      widgets.add(DateSeparatorWidget(date: messages.first.date));
     }
 
     return widgets.reversed.toList();
