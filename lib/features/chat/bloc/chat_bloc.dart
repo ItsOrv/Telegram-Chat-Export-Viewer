@@ -122,7 +122,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
   }
 
   final ChatRepository _repo;
-  static const _pageSize = 80;
+  static const _pageSize = 200;
 
   Future<void> _onOpened(ChatOpened event, Emitter<ChatState> emit) async {
     emit(state.copyWith(status: ChatStatus.loading, messages: const []));

@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
 import '../models/chat.dart';
@@ -15,10 +17,16 @@ class TelegramJsonParser {
   final String exportRoot;
 
   Future<ParsedExport> parseFile(String resultJsonPath) async {
-    final file = File(resultJsonPath);
-    final raw = await file.readAsString();
+    final root = exportRoot;
+    return compute(_parseInIsolate,
+        _ParseRequest(path: resultJsonPath, exportRoot: root));
+  }
+
+  static ParsedExport _parseInIsolate(_ParseRequest req) {
+    final raw = File(req.path).readAsStringSync();
     final data = json.decode(raw) as Map<String, dynamic>;
-    return parseJson(data);
+    final parser = TelegramJsonParser(exportRoot: req.exportRoot);
+    return parser.parseJson(data);
   }
 
   ParsedExport parseJson(Map<String, dynamic> root) {
@@ -400,4 +408,10 @@ class TelegramJsonParser {
     if (m.poll != null) return 'Poll: ${m.poll!.question}';
     return m.plainText;
   }
+}
+
+class _ParseRequest {
+  final String path;
+  final String exportRoot;
+  const _ParseRequest({required this.path, required this.exportRoot});
 }

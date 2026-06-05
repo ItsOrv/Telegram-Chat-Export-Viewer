@@ -189,11 +189,27 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
           final parser = TelegramJsonParser(exportRoot: root);
           final result = await parser.parseFile(f.path);
           await _repo.upsertChat(result.chat);
+          final total = result.messages.length;
           emit(state.copyWith(
             inProgress: true,
-            statusText: 'Saving ${result.messages.length} messages for ${result.chat.name}...',
+            statusText: 'Saving $total messages for ${result.chat.name}...',
           ));
-          await _repo.insertMessages(result.chat.id, result.messages);
+          var lastEmit = DateTime.now();
+          await _repo.insertMessages(
+            result.chat.id,
+            result.messages,
+            onProgress: (done, t) {
+              final now = DateTime.now();
+              if (now.difference(lastEmit).inMilliseconds > 250 || done == t) {
+                lastEmit = now;
+                emit(state.copyWith(
+                  inProgress: true,
+                  statusText:
+                      'Saving $done/$t messages for ${result.chat.name}...',
+                ));
+              }
+            },
+          );
           imported.add(result.chat.id);
           count++;
         } catch (e) {
