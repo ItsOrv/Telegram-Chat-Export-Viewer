@@ -21,6 +21,7 @@ class ChatScreen extends StatefulWidget {
 
 class _ChatScreenState extends State<ChatScreen> {
   final _scrollController = ScrollController();
+  bool _showJumpToBottom = false;
 
   @override
   void initState() {
@@ -36,10 +37,23 @@ class _ChatScreenState extends State<ChatScreen> {
 
   void _onScroll() {
     if (!_scrollController.hasClients) return;
-    if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 400) {
+    final pos = _scrollController.position.pixels;
+    if (pos >= _scrollController.position.maxScrollExtent - 400) {
       context.read<ChatBloc>().add(const ChatLoadMoreOlder());
     }
+    final show = pos > 600;
+    if (show != _showJumpToBottom) {
+      setState(() => _showJumpToBottom = show);
+    }
+  }
+
+  void _jumpToBottom() {
+    if (!_scrollController.hasClients) return;
+    _scrollController.animateTo(
+      0,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   @override
@@ -54,6 +68,23 @@ class _ChatScreenState extends State<ChatScreen> {
               : ChatAppBar(chat: state.chat!),
           body: TelegramWallpaper(
             child: SafeArea(top: false, child: _buildBody(state, brightness)),
+          ),
+          floatingActionButton: AnimatedSlide(
+            duration: const Duration(milliseconds: 220),
+            offset: _showJumpToBottom ? Offset.zero : const Offset(0, 1.6),
+            curve: Curves.easeOut,
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 220),
+              opacity: _showJumpToBottom ? 1 : 0,
+              child: FloatingActionButton(
+                heroTag: 'jumpBottom',
+                mini: true,
+                backgroundColor: TelegramColors.surfaceOf(brightness),
+                foregroundColor: TelegramColors.textPrimaryOf(brightness),
+                onPressed: _jumpToBottom,
+                child: const Icon(Icons.keyboard_arrow_down_rounded),
+              ),
+            ),
           ),
         );
       },
