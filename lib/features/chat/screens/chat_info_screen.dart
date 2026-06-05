@@ -22,6 +22,7 @@ class ChatInfoScreen extends StatefulWidget {
 class _ChatInfoScreenState extends State<ChatInfoScreen> {
   Chat? _chat;
   List<String> _photos = const [];
+  String? _error;
 
   @override
   void initState() {
@@ -30,13 +31,24 @@ class _ChatInfoScreenState extends State<ChatInfoScreen> {
   }
 
   Future<void> _load() async {
-    final chat = await widget.repo.chatById(widget.chatId);
-    final photos = await widget.repo.photoPathsInChat(widget.chatId);
-    if (!mounted) return;
-    setState(() {
-      _chat = chat;
-      _photos = photos;
-    });
+    try {
+      final chat = await widget.repo.chatById(widget.chatId);
+      if (chat == null) {
+        if (!mounted) return;
+        setState(() => _error = 'Chat not found');
+        return;
+      }
+      final photos = await widget.repo.photoPathsInChat(widget.chatId);
+      if (!mounted) return;
+      setState(() {
+        _chat = chat;
+        _photos = photos;
+      });
+    } catch (e, st) {
+      debugPrint('Chat info load error: $e\n$st');
+      if (!mounted) return;
+      setState(() => _error = 'Could not load chat info:\n$e');
+    }
   }
 
   String _typeLabel(ChatType t) {
@@ -74,8 +86,25 @@ class _ChatInfoScreenState extends State<ChatInfoScreen> {
           child: Text('Chat info'),
         ),
       ),
-      body: chat == null
-          ? const Center(child: CircularProgressIndicator())
+      body: _error != null
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Text(
+                  _error!,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: TelegramColors.textPrimaryOf(brightness),
+                  ),
+                ),
+              ),
+            )
+          : chat == null
+          ? Center(
+              child: CircularProgressIndicator(
+                color: TelegramColors.accentOf(brightness),
+              ),
+            )
           : ListView(
               children: [
                 _header(chat, brightness),
