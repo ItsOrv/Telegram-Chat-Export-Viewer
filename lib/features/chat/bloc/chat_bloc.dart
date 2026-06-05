@@ -33,6 +33,8 @@ class ChatState extends Equatable {
   final String? error;
   final int? meId;
   final String? meName;
+  final int? highlightMessageId;
+  final int highlightTick;
 
   const ChatState({
     this.status = ChatStatus.initial,
@@ -43,6 +45,8 @@ class ChatState extends Equatable {
     this.error,
     this.meId,
     this.meName,
+    this.highlightMessageId,
+    this.highlightTick = 0,
   });
 
   ChatState copyWith({
@@ -54,6 +58,9 @@ class ChatState extends Equatable {
     String? error,
     int? meId,
     String? meName,
+    int? highlightMessageId,
+    int? highlightTick,
+    bool clearHighlight = false,
   }) =>
       ChatState(
         status: status ?? this.status,
@@ -64,17 +71,49 @@ class ChatState extends Equatable {
         error: error,
         meId: meId ?? this.meId,
         meName: meName ?? this.meName,
+        highlightMessageId: clearHighlight
+            ? null
+            : (highlightMessageId ?? this.highlightMessageId),
+        highlightTick: highlightTick ?? this.highlightTick,
       );
 
   @override
-  List<Object?> get props =>
-      [status, chat, messages, loadingOlder, reachedTop, error, meId, meName];
+  List<Object?> get props => [
+        status,
+        chat,
+        messages,
+        loadingOlder,
+        reachedTop,
+        error,
+        meId,
+        meName,
+        highlightMessageId,
+        highlightTick,
+      ];
+}
+
+class ChatHighlightRequested extends ChatEvent {
+  const ChatHighlightRequested(this.messageId);
+  final int messageId;
+  @override
+  List<Object?> get props => [messageId];
 }
 
 class ChatBloc extends Bloc<ChatEvent, ChatState> {
   ChatBloc(this._repo) : super(const ChatState()) {
     on<ChatOpened>(_onOpened);
     on<ChatLoadMoreOlder>(_onLoadMore);
+    on<ChatHighlightRequested>((event, emit) async {
+      final tick = state.highlightTick + 1;
+      emit(state.copyWith(
+        highlightMessageId: event.messageId,
+        highlightTick: tick,
+      ));
+      await Future<void>.delayed(const Duration(milliseconds: 1500));
+      if (state.highlightTick == tick) {
+        emit(state.copyWith(clearHighlight: true));
+      }
+    });
   }
 
   final ChatRepository _repo;

@@ -24,12 +24,16 @@ class MessageBubble extends StatelessWidget {
     required this.fromSelf,
     this.showSender = true,
     this.tail = true,
+    this.highlight = false,
+    this.onReplyTap,
   });
 
   final Message message;
   final bool fromSelf;
   final bool showSender;
   final bool tail;
+  final bool highlight;
+  final ValueChanged<int>? onReplyTap;
 
   bool get _isSticker => message.media?.type == MediaType.sticker;
   bool get _isRoundVideo => message.media?.type == MediaType.videoMessage;
@@ -74,9 +78,16 @@ class MessageBubble extends StatelessWidget {
           ),
           child: GestureDetector(
             onLongPress: () => showMessageActions(context, message),
-            child: Container(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 1200),
+              curve: Curves.easeOut,
               decoration: BoxDecoration(
-                color: bg,
+                color: highlight
+                    ? Color.alphaBlend(
+                        TelegramColors.accentOf(brightness)
+                            .withValues(alpha: 0.4),
+                        bg)
+                    : bg,
                 borderRadius: _bubbleShape(),
                 boxShadow: brightness == Brightness.light
                     ? const [
@@ -165,11 +176,18 @@ class MessageBubble extends StatelessWidget {
     }
 
     if (message.isReply) {
-      inner.add(ReplyPreviewWidget(
-        senderName: 'In reply to',
-        preview: '#${message.replyToId}',
-        fromSelf: fromSelf,
-        darkMode: brightness == Brightness.dark,
+      inner.add(GestureDetector(
+        onTap: () {
+          if (onReplyTap != null && message.replyToId != null) {
+            onReplyTap!(message.replyToId!);
+          }
+        },
+        child: ReplyPreviewWidget(
+          senderName: 'In reply to',
+          preview: '#${message.replyToId}',
+          fromSelf: fromSelf,
+          darkMode: brightness == Brightness.dark,
+        ),
       ));
     }
 
