@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import '../database/app_database.dart';
 import '../models/chat.dart';
+import '../models/chat_stats.dart';
 import '../models/contact_info.dart';
 import '../models/media_attachment.dart';
 import '../models/message.dart';
@@ -131,6 +132,81 @@ class ChatRepository {
       if (media?.path != null) paths.add(media!.path!);
     }
     return paths;
+  }
+
+  Future<ChatStats> chatStats(int chatId) async {
+    final rows = await (_db.select(_db.messages)
+          ..where((t) => t.chatId.equals(chatId)))
+        .get();
+
+    final senderCounts = <String, int>{};
+    final hourCounts = List<int>.filled(24, 0);
+    final monthCounts = <String, int>{};
+    var totalMessages = 0;
+    var serviceMessages = 0;
+    var photoCount = 0;
+    var videoCount = 0;
+    var voiceCount = 0;
+    var stickerCount = 0;
+    var fileCount = 0;
+    var linkCount = 0;
+    var replyCount = 0;
+    var forwardCount = 0;
+    var editedCount = 0;
+    var charCount = 0;
+
+    DateTime? first;
+    DateTime? last;
+
+    for (final r in rows) {
+      totalMessages++;
+      if (r.kind == 'service') {
+        serviceMessages++;
+      } else if (r.fromName.isNotEmpty) {
+        senderCounts[r.fromName] = (senderCounts[r.fromName] ?? 0) + 1;
+      }
+      hourCounts[r.date.hour]++;
+      final ym = '${r.date.year}-${r.date.month.toString().padLeft(2, '0')}';
+      monthCounts[ym] = (monthCounts[ym] ?? 0) + 1;
+      first = first == null || r.date.isBefore(first) ? r.date : first;
+      last = last == null || r.date.isAfter(last) ? r.date : last;
+      charCount += r.plainText.length;
+      if (r.replyToId != null) replyCount++;
+      if (r.forwardedFrom != null) forwardCount++;
+      if (r.editedDate != null) editedCount++;
+      if (r.entitiesJson != null && r.entitiesJson!.contains('"type":"link"')) {
+        linkCount++;
+      }
+      if (r.mediaJson != null) {
+        final mediaStr = r.mediaJson!;
+        if (mediaStr.contains('"type":"photo"')) photoCount++;
+        if (mediaStr.contains('"type":"video"')) videoCount++;
+        if (mediaStr.contains('"type":"voice"')) voiceCount++;
+        if (mediaStr.contains('"type":"sticker"')) stickerCount++;
+        if (mediaStr.contains('"type":"file"')) fileCount++;
+      }
+    }
+
+    return ChatStats(
+      totalMessages: totalMessages,
+      textMessages: totalMessages - serviceMessages,
+      serviceMessages: serviceMessages,
+      photoCount: photoCount,
+      videoCount: videoCount,
+      voiceCount: voiceCount,
+      stickerCount: stickerCount,
+      fileCount: fileCount,
+      linkCount: linkCount,
+      replyCount: replyCount,
+      forwardCount: forwardCount,
+      editedCount: editedCount,
+      charCount: charCount,
+      first: first,
+      last: last,
+      senderCounts: senderCounts,
+      hourCounts: hourCounts,
+      monthCounts: monthCounts,
+    );
   }
 
   Future<List<MessageRow>> searchByText(

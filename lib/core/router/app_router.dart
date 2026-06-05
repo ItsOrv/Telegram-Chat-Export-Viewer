@@ -3,7 +3,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../data/repositories/chat_repository.dart';
 import '../../features/chat/bloc/chat_bloc.dart';
+import '../../features/chat/screens/chat_info_screen.dart';
 import '../../features/chat/screens/chat_screen.dart';
+import '../../features/chat/screens/chat_stats_screen.dart';
 import '../../features/chat_list/screens/chat_list_screen.dart';
 import '../../features/media_viewer/screens/photo_viewer_screen.dart';
 import '../../features/media_viewer/screens/video_player_screen.dart';
@@ -27,6 +29,20 @@ GoRouter buildRouter(ChatRepository repo, SettingsController settings) {
             create: (_) => ChatBloc(repo)..add(ChatOpened(id)),
             child: const ChatScreen(),
           );
+        },
+      ),
+      GoRoute(
+        path: '/chat/:id/info',
+        builder: (context, state) {
+          final id = int.parse(state.pathParameters['id']!);
+          return ChatInfoScreen(chatId: id, repo: repo);
+        },
+      ),
+      GoRoute(
+        path: '/chat/:id/stats',
+        builder: (context, state) {
+          final id = int.parse(state.pathParameters['id']!);
+          return ChatStatsScreen(chatId: id, repo: repo);
         },
       ),
       GoRoute(
