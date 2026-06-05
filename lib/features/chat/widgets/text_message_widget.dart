@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/theme/telegram_colors.dart';
 import '../../../core/theme/telegram_text_styles.dart';
 import '../../../data/models/text_entity.dart';
+import 'spoiler_text.dart';
 
 class TextMessageWidget extends StatelessWidget {
   const TextMessageWidget({
@@ -24,7 +25,7 @@ class TextMessageWidget extends StatelessWidget {
   Color get _linkColor =>
       darkMode ? TelegramColors.linkDark : TelegramColors.link;
 
-  TextSpan _spanFor(TextEntity e) {
+  InlineSpan _spanFor(TextEntity e) {
     final base = TelegramTextStyles.body.copyWith(color: _textColor);
     switch (e.type) {
       case EntityType.bold:
@@ -40,7 +41,10 @@ class TextMessageWidget extends StatelessWidget {
       case EntityType.pre:
         return TextSpan(text: e.text, style: TelegramTextStyles.code.copyWith(color: _textColor));
       case EntityType.spoiler:
-        return TextSpan(text: e.text, style: base.copyWith(backgroundColor: _textColor.withValues(alpha: 0.5), color: Colors.transparent));
+        return WidgetSpan(
+          alignment: PlaceholderAlignment.middle,
+          child: SpoilerText(text: e.text, style: base),
+        );
       case EntityType.link:
       case EntityType.textLink:
         final href = e.href ?? e.text;
