@@ -7,7 +7,7 @@ class TelegramColors {
   static const appBarDark = Color(0xFF212D3B);
 
   static const surfaceLight = Color(0xFFFFFFFF);
-  static const surfaceDark = Color(0xFF212D3B);
+  static const surfaceDark = Color(0xFF2A3949);
 
   static const chatBackgroundLight = Color(0xFFE6EBEE);
   static const chatBackgroundDark = Color(0xFF17212B);

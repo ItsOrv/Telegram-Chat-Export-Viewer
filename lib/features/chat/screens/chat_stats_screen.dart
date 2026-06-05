@@ -89,7 +89,7 @@ class _ChatStatsScreenState extends State<ChatStatsScreen> {
               ),
             )
           : ListView(
-              padding: const EdgeInsets.only(bottom: 24),
+              padding: const EdgeInsets.symmetric(vertical: 12),
               children: [
                 _summary(brightness),
                 const SizedBox(height: 12),
@@ -100,6 +100,7 @@ class _ChatStatsScreenState extends State<ChatStatsScreen> {
                 _monthHistogram(brightness),
                 const SizedBox(height: 12),
                 _topSenders(brightness),
+                const SizedBox(height: 12),
               ],
             ),
     );
@@ -414,16 +415,27 @@ class _ChatStatsScreenState extends State<ChatStatsScreen> {
       decoration: BoxDecoration(
         color: TelegramColors.surfaceOf(brightness),
         borderRadius: BorderRadius.circular(14),
+        boxShadow: brightness == Brightness.light
+            ? const [
+                BoxShadow(
+                  color: Color(0x12000000),
+                  blurRadius: 4,
+                  offset: Offset(0, 1),
+                )
+              ]
+            : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             title,
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: TelegramColors.textSecondaryOf(brightness),
+              letterSpacing: 0.3,
+              color: TelegramColors.accentOf(brightness),
             ),
           ),
           const SizedBox(height: 12),
