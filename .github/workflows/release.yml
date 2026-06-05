@@ -27,6 +27,13 @@ jobs:
 
       - run: flutter pub get
 
+      - name: bump cached plugin compile sdk
+        run: |
+          for gradle in $(find ~/.pub-cache/hosted -name build.gradle -path "*android*"); do
+            sed -i 's/compileSdk 34$/compileSdk 36/' "$gradle"
+            sed -i 's/compileSdkVersion 34$/compileSdkVersion 36/' "$gradle"
+          done
+
       - run: dart run build_runner build --delete-conflicting-outputs
 
       - run: flutter build apk --release --split-per-abi
