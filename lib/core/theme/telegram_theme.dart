@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'attheme_loader.dart';
 import 'telegram_colors.dart';
 
 class TelegramTheme {
@@ -18,34 +19,37 @@ class TelegramTheme {
             b == Brightness.dark ? Brightness.light : Brightness.dark,
       );
 
-  static ThemeData light() {
+  static ThemeData light({AtthemeColors? custom}) {
     final base = ThemeData.light(useMaterial3: false);
+    final appBar = custom?.appBar ?? TelegramColors.appBarLight;
+    final accent = custom?.accent ?? TelegramColors.accentLight;
+    final scaffold = custom?.background ?? Colors.white;
     return base.copyWith(
       brightness: Brightness.light,
-      primaryColor: TelegramColors.appBarLight,
-      scaffoldBackgroundColor: Colors.white,
+      primaryColor: appBar,
+      scaffoldBackgroundColor: scaffold,
       canvasColor: Colors.white,
       splashFactory: InkSparkle.splashFactory,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: TelegramColors.appBarLight,
+      appBarTheme: AppBarTheme(
+        backgroundColor: appBar,
         foregroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 1,
-        shadowColor: Color(0x33000000),
+        shadowColor: const Color(0x33000000),
         centerTitle: false,
         titleSpacing: 0,
         systemOverlayStyle: SystemUiOverlayStyle(
-          statusBarColor: TelegramColors.appBarLight,
+          statusBarColor: appBar,
           statusBarIconBrightness: Brightness.light,
           statusBarBrightness: Brightness.dark,
         ),
-        titleTextStyle: TextStyle(
+        titleTextStyle: const TextStyle(
           color: Colors.white,
           fontSize: 19,
           fontWeight: FontWeight.w500,
           letterSpacing: 0.1,
         ),
-        iconTheme: IconThemeData(color: Colors.white),
+        iconTheme: const IconThemeData(color: Colors.white),
       ),
       dividerTheme: const DividerThemeData(
         color: TelegramColors.dividerLight,
@@ -57,17 +61,17 @@ class TelegramTheme {
         bodyColor: TelegramColors.textPrimaryLight,
         displayColor: TelegramColors.textPrimaryLight,
       ),
-      colorScheme: const ColorScheme.light(
-        primary: TelegramColors.accentLight,
-        secondary: TelegramColors.accentLight,
+      colorScheme: ColorScheme.light(
+        primary: accent,
+        secondary: accent,
         surface: Colors.white,
       ),
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: TelegramColors.accentLight,
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: accent,
         foregroundColor: Colors.white,
         elevation: 6,
         highlightElevation: 8,
-        sizeConstraints: BoxConstraints.tightFor(width: 56, height: 56),
+        sizeConstraints: const BoxConstraints.tightFor(width: 56, height: 56),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: Colors.white,
@@ -85,16 +89,19 @@ class TelegramTheme {
     );
   }
 
-  static ThemeData dark() {
+  static ThemeData dark({AtthemeColors? custom}) {
     final base = ThemeData.dark(useMaterial3: false);
+    final appBar = custom?.appBar ?? TelegramColors.appBarDark;
+    final accent = custom?.accent ?? TelegramColors.accentDark;
+    final scaffold = custom?.background ?? TelegramColors.chatBackgroundDark;
     return base.copyWith(
       brightness: Brightness.dark,
-      primaryColor: TelegramColors.appBarDark,
-      scaffoldBackgroundColor: TelegramColors.chatBackgroundDark,
+      primaryColor: appBar,
+      scaffoldBackgroundColor: scaffold,
       canvasColor: TelegramColors.surfaceDark,
       splashFactory: InkSparkle.splashFactory,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: TelegramColors.appBarDark,
+      appBarTheme: AppBarTheme(
+        backgroundColor: appBar,
         foregroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 1,
@@ -102,17 +109,17 @@ class TelegramTheme {
         centerTitle: false,
         titleSpacing: 0,
         systemOverlayStyle: SystemUiOverlayStyle(
-          statusBarColor: TelegramColors.appBarDark,
+          statusBarColor: appBar,
           statusBarIconBrightness: Brightness.light,
           statusBarBrightness: Brightness.dark,
         ),
-        titleTextStyle: TextStyle(
+        titleTextStyle: const TextStyle(
           color: Colors.white,
           fontSize: 19,
           fontWeight: FontWeight.w500,
           letterSpacing: 0.1,
         ),
-        iconTheme: IconThemeData(color: Colors.white),
+        iconTheme: const IconThemeData(color: Colors.white),
       ),
       dividerTheme: const DividerThemeData(
         color: TelegramColors.dividerDark,
@@ -124,17 +131,17 @@ class TelegramTheme {
         bodyColor: TelegramColors.textPrimaryDark,
         displayColor: TelegramColors.textPrimaryDark,
       ),
-      colorScheme: const ColorScheme.dark(
-        primary: TelegramColors.accentDark,
-        secondary: TelegramColors.accentDark,
+      colorScheme: ColorScheme.dark(
+        primary: accent,
+        secondary: accent,
         surface: TelegramColors.surfaceDark,
       ),
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: TelegramColors.accentDark,
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: accent,
         foregroundColor: Colors.white,
         elevation: 6,
         highlightElevation: 8,
-        sizeConstraints: BoxConstraints.tightFor(width: 56, height: 56),
+        sizeConstraints: const BoxConstraints.tightFor(width: 56, height: 56),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: TelegramColors.surfaceDark,

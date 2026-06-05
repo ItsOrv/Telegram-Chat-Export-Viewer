@@ -52,8 +52,8 @@ class _TeReaderAppState extends State<TeReaderApp> {
           child: MaterialApp.router(
             title: 'TE Reader',
             debugShowCheckedModeBanner: false,
-            theme: TelegramTheme.light(),
-            darkTheme: TelegramTheme.dark(),
+            theme: TelegramTheme.light(custom: _settings.customLight),
+            darkTheme: TelegramTheme.dark(custom: _settings.customDark),
             themeMode: _settings.materialThemeMode,
             builder: (context, child) {
               return MediaQuery(

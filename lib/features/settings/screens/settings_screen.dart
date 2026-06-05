@@ -1,6 +1,10 @@
+import 'dart:async';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/settings/settings_controller.dart';
+import '../../../core/theme/attheme_loader.dart';
 import '../../../core/theme/telegram_colors.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -30,6 +34,10 @@ class SettingsScreen extends StatelessWidget {
                   Icons.light_mode_rounded),
               _themeTile(context, AppThemeMode.dark, 'Dark theme',
                   Icons.dark_mode_rounded),
+              _divider(brightness),
+              _sectionHeader(context, 'Custom themes'),
+              _themeFileTile(context, Brightness.light),
+              _themeFileTile(context, Brightness.dark),
               _divider(brightness),
               _sectionHeader(context, 'Chat'),
               SwitchListTile(
@@ -83,6 +91,54 @@ class SettingsScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  Widget _themeFileTile(BuildContext context, Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+    final name = isDark ? controller.customDarkName : controller.customLightName;
+    final label = isDark ? 'Dark theme file' : 'Light theme file';
+    final subtitle = name ?? 'Default · tap to load a .attheme';
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
+      leading: Icon(
+        isDark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
+        color: TelegramColors.textSecondaryOf(Theme.of(context).brightness),
+      ),
+      title: Text(label),
+      subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+      trailing: name == null
+          ? const Icon(Icons.chevron_right_rounded)
+          : IconButton(
+              icon: const Icon(Icons.close_rounded),
+              tooltip: 'Reset',
+              onPressed: () => controller.clearCustomTheme(brightness),
+            ),
+      onTap: () => unawaited(_pickTheme(context, brightness)),
+    );
+  }
+
+  Future<void> _pickTheme(BuildContext context, Brightness brightness) async {
+    final result = await FilePicker.platform.pickFiles(
+      dialogTitle: 'Pick a .attheme file',
+      allowedExtensions: const ['attheme'],
+      type: FileType.custom,
+    );
+    final path = result?.files.single.path;
+    if (path == null) return;
+    final colors = await AtthemeLoader.fromFile(path);
+    if (!context.mounted) return;
+    if (colors == null || colors.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No usable colors found in this file')),
+      );
+      return;
+    }
+    final name = result!.files.single.name;
+    await controller.setCustomTheme(colors, name, brightness);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Applied $name')),
     );
   }
 

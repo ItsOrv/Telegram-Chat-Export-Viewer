@@ -165,7 +165,6 @@ class _ChatScreenState extends State<ChatScreen> {
       reverse: true,
       physics: const ClampingScrollPhysics(),
       padding: const EdgeInsets.symmetric(vertical: 6),
-      scrollCacheExtent: 1200,
       addAutomaticKeepAlives: false,
       addRepaintBoundaries: true,
       itemCount: items.length + (state.loadingOlder ? 1 : 0),
