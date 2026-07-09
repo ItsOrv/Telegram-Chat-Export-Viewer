@@ -93,3 +93,29 @@ BEGIN
             VALUE "FileDescription", "te_reader" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "te_reader" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 com.tereader. All rights reserved." "\0"
+            VALUE "OriginalFilename", "te_reader.exe" "\0"
+            VALUE "ProductName", "te_reader" "\0"
+            VALUE "ProductVersion", VERSION_AS_STRING "\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1252
+    END
+END
+
+#endif    // English (United States) resources
+/////////////////////////////////////////////////////////////////////////////
+
+
+
+#ifndef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 3 resource.
+//
+
+
+/////////////////////////////////////////////////////////////////////////////
+#endif    // not APSTUDIO_INVOKED
