@@ -74,3 +74,41 @@ class MediaAttachment extends Equatable {
           return MediaType.videoMessage;
         case 'voice_message':
           return MediaType.voice;
+        case 'audio_file':
+          return MediaType.audio;
+        case 'video_file':
+          return MediaType.video;
+      }
+    }
+
+    final p = path?.toLowerCase() ?? '';
+    if (p.endsWith('.jpg') || p.endsWith('.jpeg') || p.endsWith('.png')) {
+      return MediaType.photo;
+    }
+    if (p.endsWith('.webp') || p.endsWith('.tgs')) return MediaType.sticker;
+    if (p.endsWith('.gif')) return MediaType.animation;
+    if (p.endsWith('.mp4') || p.endsWith('.mov')) return MediaType.video;
+    if (p.endsWith('.ogg') || p.endsWith('.opus')) return MediaType.voice;
+    if (p.endsWith('.mp3') || p.endsWith('.m4a') || p.endsWith('.flac')) {
+      return MediaType.audio;
+    }
+
+    return p.isEmpty ? MediaType.unknown : MediaType.file;
+  }
+
+  @override
+  List<Object?> get props => [
+        type,
+        path,
+        thumbnail,
+        width,
+        height,
+        durationSeconds,
+        mimeType,
+        fileName,
+        fileSize,
+        title,
+        performer,
+        sticker,
+      ];
+}
