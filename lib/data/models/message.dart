@@ -53,3 +53,57 @@ class Message extends Equatable {
   const Message({
     required this.id,
     required this.kind,
+    required this.date,
+    required this.fromName,
+    required this.entities,
+    this.editedDate,
+    this.fromId,
+    this.replyToId,
+    this.forwardedFrom,
+    this.forwardedDate,
+    this.media,
+    this.contact,
+    this.location,
+    this.poll,
+    this.action,
+    this.actionActors = const [],
+    this.actionTitle,
+    this.viaBotId,
+    this.viaBotName,
+    this.pinned = false,
+  });
+
+  String get plainText => entities.map((e) => e.text).join();
+
+  bool get isService => kind == MessageKind.service;
+  bool get isForwarded => forwardedFrom != null;
+  bool get isReply => replyToId != null;
+  bool get hasMedia => media != null;
+  bool get hasContact => contact != null;
+  bool get hasLocation => location != null;
+  bool get hasPoll => poll != null;
+
+  @override
+  List<Object?> get props => [
+        id,
+        kind,
+        date,
+        editedDate,
+        fromName,
+        fromId,
+        entities,
+        replyToId,
+        forwardedFrom,
+        forwardedDate,
+        media,
+        contact,
+        location,
+        poll,
+        action,
+        actionActors,
+        actionTitle,
+        viaBotId,
+        viaBotName,
+        pinned,
+      ];
+}
