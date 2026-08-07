@@ -80,3 +80,44 @@ class TelegramJsonParser {
     final contact = _parseContact(j);
     final location = _parseLocation(j);
     final poll = _parsePoll(j);
+
+    ServiceAction? action;
+    List<String> actors = const [];
+    String? actionTitle;
+    if (kind == MessageKind.service) {
+      action = _parseAction(j['action'] as String?);
+      actionTitle = j['title'] as String? ?? j['game_title'] as String?;
+      final members = j['members'] as List?;
+      if (members != null) actors = members.cast<String>();
+    }
+
+    final viaBotId = _asInt(j['via_bot_id']);
+    final viaBotName = j['via_bot'] as String?;
+
+    return Message(
+      id: id,
+      kind: kind,
+      date: date,
+      editedDate: edited,
+      fromName: fromName,
+      fromId: fromId,
+      entities: entities,
+      replyToId: replyTo,
+      forwardedFrom: forwardedFrom,
+      forwardedDate: forwardedDate,
+      media: media,
+      contact: contact,
+      location: location,
+      poll: poll,
+      action: action,
+      actionActors: actors,
+      actionTitle: actionTitle,
+      viaBotId: viaBotId,
+      viaBotName: viaBotName,
+    );
+  }
+
+  List<TextEntity> _parseEntities(Map<String, dynamic> j) {
+    final raw = j['text_entities'] as List?;
+    if (raw != null) {
+      return raw
