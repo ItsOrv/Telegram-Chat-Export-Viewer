@@ -39,3 +39,44 @@ class TelegramJsonParser {
     for (var i = messages.length - 1; i >= 0; i--) {
       final m = messages[i];
       if (m.isService) continue;
+      last = m.date;
+      preview = _previewFor(m);
+      break;
+    }
+
+    final chat = Chat(
+      id: chatId,
+      name: name,
+      type: type,
+      exportRoot: exportRoot,
+      messageCount: messages.length,
+      lastMessageDate: last ?? (messages.isNotEmpty ? messages.last.date : null),
+      lastMessagePreview: preview,
+    );
+
+    return ParsedExport(chat: chat, messages: messages);
+  }
+
+  Message _parseMessage(Map<String, dynamic> j) {
+    final kindStr = j['type'] as String? ?? 'message';
+    final kind = kindStr == 'service' ? MessageKind.service : MessageKind.message;
+
+    final id = _asInt(j['id']) ?? 0;
+    final date = _parseDate(j['date_unixtime'], j['date']) ?? DateTime.now();
+    final edited = _parseDate(j['edited_unixtime'], j['edited']);
+
+    final fromName = (j['from'] as String?) ??
+        (j['actor'] as String?) ??
+        '';
+    final fromId = _extractActorId(j['from_id'] ?? j['actor_id']);
+
+    final entities = _parseEntities(j);
+    final replyTo = _asInt(j['reply_to_message_id']);
+
+    final forwardedFrom = j['forwarded_from'] as String?;
+    final forwardedDate = _parseDate(null, j['forwarded_date'] as String?);
+
+    final media = _parseMedia(j);
+    final contact = _parseContact(j);
+    final location = _parseLocation(j);
+    final poll = _parsePoll(j);
