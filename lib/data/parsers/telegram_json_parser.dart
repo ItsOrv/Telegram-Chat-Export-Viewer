@@ -121,3 +121,44 @@ class TelegramJsonParser {
     final raw = j['text_entities'] as List?;
     if (raw != null) {
       return raw
+          .whereType<Map<String, dynamic>>()
+          .map(TextEntity.fromJson)
+          .toList();
+    }
+    final text = j['text'];
+    if (text is String) {
+      if (text.isEmpty) return const [];
+      return [TextEntity(type: EntityType.plain, text: text)];
+    }
+    if (text is List) {
+      final result = <TextEntity>[];
+      for (final part in text) {
+        if (part is String) {
+          if (part.isEmpty) continue;
+          result.add(TextEntity(type: EntityType.plain, text: part));
+        } else if (part is Map<String, dynamic>) {
+          result.add(TextEntity.fromJson(part));
+        }
+      }
+      return result;
+    }
+    return const [];
+  }
+
+  MediaAttachment? _parseMedia(Map<String, dynamic> j) {
+    final photo = j['photo'] as String?;
+    final file = j['file'] as String?;
+    if (photo == null && file == null) return null;
+
+    final mediaTypeRaw = j['media_type'] as String?;
+    final mime = j['mime_type'] as String?;
+
+    final isSticker = mediaTypeRaw == 'sticker';
+    final isAnimation = mediaTypeRaw == 'animation';
+    final isVideoMessage = mediaTypeRaw == 'video_message';
+    final isVoice = mediaTypeRaw == 'voice_message';
+
+    final inferred = MediaAttachment.inferType(
+      mimeType: mime,
+      mediaType: mediaTypeRaw,
+      path: photo ?? file,
