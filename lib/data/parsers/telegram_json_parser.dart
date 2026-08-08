@@ -202,3 +202,44 @@ class TelegramJsonParser {
   LocationInfo? _parseLocation(Map<String, dynamic> j) {
     final loc = j['location_information'] as Map<String, dynamic>?;
     if (loc == null) return null;
+    final lat = _asDouble(loc['latitude']);
+    final lon = _asDouble(loc['longitude']);
+    if (lat == null || lon == null) return null;
+    return LocationInfo(
+      latitude: lat,
+      longitude: lon,
+      title: j['place_name'] as String?,
+      address: j['address'] as String?,
+      livePeriodSeconds: _asInt(j['live_location_period_seconds']),
+    );
+  }
+
+  PollInfo? _parsePoll(Map<String, dynamic> j) {
+    final poll = j['poll'] as Map<String, dynamic>?;
+    if (poll == null) return null;
+    final answers = <PollAnswer>[];
+    for (final a in (poll['answers'] as List? ?? const [])) {
+      if (a is! Map<String, dynamic>) continue;
+      answers.add(PollAnswer(
+        text: a['text'] as String? ?? '',
+        voters: _asInt(a['voters']) ?? 0,
+        chosen: a['chosen'] == true,
+      ));
+    }
+    return PollInfo(
+      question: poll['question'] as String? ?? '',
+      answers: answers,
+      totalVoters: _asInt(poll['total_voters']) ?? 0,
+      closed: poll['closed'] == true,
+    );
+  }
+
+  ServiceAction _parseAction(String? raw) {
+    switch (raw) {
+      case 'phone_call':
+        return ServiceAction.phoneCall;
+      case 'pin_message':
+        return ServiceAction.pinMessage;
+      case 'edit_chat_theme':
+      case 'edit_group_title':
+      case 'edit_chat_title':
