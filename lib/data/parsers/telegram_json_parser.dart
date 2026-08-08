@@ -162,3 +162,43 @@ class TelegramJsonParser {
       mimeType: mime,
       mediaType: mediaTypeRaw,
       path: photo ?? file,
+      isSticker: isSticker,
+      isAnimation: isAnimation,
+      isVideoMessage: isVideoMessage,
+      isVoice: isVoice,
+    );
+
+    final type = photo != null && mediaTypeRaw == null && mime == null
+        ? MediaType.photo
+        : inferred;
+
+    return MediaAttachment(
+      type: type,
+      path: _resolve(photo ?? file),
+      thumbnail: _resolve(j['thumbnail'] as String?),
+      width: _asInt(j['width']),
+      height: _asInt(j['height']),
+      durationSeconds: _asInt(j['duration_seconds']),
+      mimeType: mime,
+      fileName: j['file_name'] as String?,
+      fileSize: _asInt(j['file_size']),
+      title: j['title'] as String?,
+      performer: j['performer'] as String?,
+      sticker: isSticker || j['sticker_emoji'] != null,
+    );
+  }
+
+  ContactInfo? _parseContact(Map<String, dynamic> j) {
+    final info = j['contact_information'] as Map<String, dynamic>?;
+    if (info == null) return null;
+    return ContactInfo(
+      firstName: (info['first_name'] as String?) ?? '',
+      lastName: info['last_name'] as String?,
+      phoneNumber: info['phone_number'] as String?,
+      vcard: j['contact_vcard'] as String?,
+    );
+  }
+
+  LocationInfo? _parseLocation(Map<String, dynamic> j) {
+    final loc = j['location_information'] as Map<String, dynamic>?;
+    if (loc == null) return null;
