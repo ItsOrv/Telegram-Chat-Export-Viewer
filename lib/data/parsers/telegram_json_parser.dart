@@ -243,3 +243,44 @@ class TelegramJsonParser {
       case 'edit_chat_theme':
       case 'edit_group_title':
       case 'edit_chat_title':
+        return ServiceAction.editChatTitle;
+      case 'edit_group_photo':
+      case 'edit_chat_photo':
+        return ServiceAction.editChatPhoto;
+      case 'delete_group_photo':
+      case 'delete_chat_photo':
+        return ServiceAction.deleteChatPhoto;
+      case 'create_group':
+        return ServiceAction.createGroup;
+      case 'create_channel':
+        return ServiceAction.createChannel;
+      case 'invite_members':
+        return ServiceAction.inviteMembers;
+      case 'remove_members':
+        return ServiceAction.removeMembers;
+      case 'joined_telegram':
+      case 'joined_by_link':
+      case 'join_group_by_link':
+        return ServiceAction.joinedByLink;
+      case 'migrate_from_group':
+        return ServiceAction.migrateFromGroup;
+      case 'migrate_to_supergroup':
+        return ServiceAction.migrateToSupergroup;
+      case 'score_in_game':
+        return ServiceAction.scoreInGame;
+      case 'group_call':
+        return ServiceAction.groupCallStarted;
+      case 'group_call_scheduled':
+        return ServiceAction.groupCallStarted;
+      case 'topic_created':
+        return ServiceAction.topicCreated;
+      case 'topic_edited':
+        return ServiceAction.topicEdited;
+      case 'send_premium_gift':
+        return ServiceAction.giftPremium;
+      default:
+        return ServiceAction.unknown;
+    }
+  }
+
+  String? _resolve(String? relative) {
