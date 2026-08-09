@@ -325,3 +325,43 @@ class TelegramJsonParser {
     }
     return null;
   }
+
+  int? _extractActorId(dynamic raw) {
+    if (raw == null) return null;
+    if (raw is int) return raw;
+    if (raw is String) {
+      final cleaned = raw.replaceAll(RegExp(r'[^0-9\-]'), '');
+      return int.tryParse(cleaned);
+    }
+    return null;
+  }
+
+  String _previewFor(Message m) {
+    if (m.media != null) {
+      switch (m.media!.type) {
+        case MediaType.photo:
+          return m.plainText.isNotEmpty ? m.plainText : 'Photo';
+        case MediaType.video:
+          return m.plainText.isNotEmpty ? m.plainText : 'Video';
+        case MediaType.voice:
+          return 'Voice message';
+        case MediaType.audio:
+          return m.media!.title ?? 'Audio';
+        case MediaType.videoMessage:
+          return 'Video message';
+        case MediaType.sticker:
+          return 'Sticker';
+        case MediaType.animation:
+          return m.plainText.isNotEmpty ? m.plainText : 'GIF';
+        case MediaType.file:
+          return m.media!.fileName ?? 'File';
+        case MediaType.unknown:
+          return m.plainText;
+      }
+    }
+    if (m.contact != null) return 'Contact: ${m.contact!.fullName}';
+    if (m.location != null) return 'Location';
+    if (m.poll != null) return 'Poll: ${m.poll!.question}';
+    return m.plainText;
+  }
+}
