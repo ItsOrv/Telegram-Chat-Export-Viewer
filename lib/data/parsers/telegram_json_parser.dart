@@ -284,3 +284,44 @@ class TelegramJsonParser {
   }
 
   String? _resolve(String? relative) {
+    if (relative == null || relative.isEmpty) return null;
+    if (relative == '(File not included. Change data exporting settings to download.)') {
+      return null;
+    }
+    if (p.isAbsolute(relative)) return relative;
+    return p.normalize(p.join(exportRoot, relative));
+  }
+
+  int? _asInt(dynamic v) {
+    if (v == null) return null;
+    if (v is int) return v;
+    if (v is String) return int.tryParse(v);
+    if (v is double) return v.toInt();
+    return null;
+  }
+
+  double? _asDouble(dynamic v) {
+    if (v == null) return null;
+    if (v is double) return v;
+    if (v is int) return v.toDouble();
+    if (v is String) return double.tryParse(v);
+    return null;
+  }
+
+  DateTime? _parseDate(dynamic unix, dynamic iso) {
+    if (unix is int) {
+      return DateTime.fromMillisecondsSinceEpoch(unix * 1000);
+    }
+    if (unix is String) {
+      final n = int.tryParse(unix);
+      if (n != null) return DateTime.fromMillisecondsSinceEpoch(n * 1000);
+    }
+    if (iso is String && iso.isNotEmpty) {
+      try {
+        return DateTime.parse(iso);
+      } catch (_) {
+        return null;
+      }
+    }
+    return null;
+  }
