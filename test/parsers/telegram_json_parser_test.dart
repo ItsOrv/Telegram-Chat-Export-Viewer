@@ -81,3 +81,44 @@ void main() {
             'date': '2025-01-01T10:00:00',
             'from': 'Ali',
             'photo': 'photos/photo_1.jpg',
+            'width': 800,
+            'height': 600,
+            'text': '',
+            'text_entities': [],
+          }
+        ]
+      };
+
+      final result = parser.parseJson(root);
+      final msg = result.messages.first;
+      expect(msg.media, isNotNull);
+      expect(msg.media!.type, MediaType.photo);
+      expect(msg.media!.path, '/tmp/export/photos/photo_1.jpg');
+      expect(msg.media!.width, 800);
+    });
+
+    test('parses voice message', () {
+      final root = {
+        'name': 'Ali',
+        'type': 'personal_chat',
+        'id': 1,
+        'messages': [
+          {
+            'id': 1,
+            'type': 'message',
+            'date_unixtime': '1735725600',
+            'date': '2025-01-01T10:00:00',
+            'from': 'Ali',
+            'file': 'voice_messages/audio_1.ogg',
+            'media_type': 'voice_message',
+            'mime_type': 'audio/ogg',
+            'duration_seconds': 5,
+            'text': '',
+            'text_entities': [],
+          }
+        ]
+      };
+
+      final result = parser.parseJson(root);
+      final msg = result.messages.first;
+      expect(msg.media!.type, MediaType.voice);
