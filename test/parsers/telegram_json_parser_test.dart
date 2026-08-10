@@ -40,3 +40,44 @@ void main() {
     test('parses text entities with mixed types', () {
       final root = {
         'name': 'Group',
+        'type': 'private_group',
+        'id': -100,
+        'messages': [
+          {
+            'id': 1,
+            'type': 'message',
+            'date_unixtime': '1735725600',
+            'date': '2025-01-01T10:00:00',
+            'from': 'Bob',
+            'text': '',
+            'text_entities': [
+              {'type': 'bold', 'text': 'hi '},
+              {'type': 'italic', 'text': 'there'},
+              {'type': 'plain', 'text': ' '},
+              {'type': 'link', 'text': 'https://x.com'},
+            ],
+          }
+        ]
+      };
+
+      final result = parser.parseJson(root);
+      final entities = result.messages.first.entities;
+      expect(entities.length, 4);
+      expect(entities[0].type, EntityType.bold);
+      expect(entities[1].type, EntityType.italic);
+      expect(entities[3].type, EntityType.link);
+    });
+
+    test('parses photo media', () {
+      final root = {
+        'name': 'Ali',
+        'type': 'personal_chat',
+        'id': 1,
+        'messages': [
+          {
+            'id': 1,
+            'type': 'message',
+            'date_unixtime': '1735725600',
+            'date': '2025-01-01T10:00:00',
+            'from': 'Ali',
+            'photo': 'photos/photo_1.jpg',
