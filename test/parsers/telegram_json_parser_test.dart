@@ -163,3 +163,44 @@ void main() {
             'actor': 'Ali',
             'actor_id': 'user1',
             'action': 'invite_members',
+            'members': ['Bob'],
+            'text': '',
+            'text_entities': [],
+          }
+        ]
+      };
+      final result = parser.parseJson(root);
+      final msg = result.messages.first;
+      expect(msg.isService, true);
+      expect(msg.action, ServiceAction.inviteMembers);
+      expect(msg.actionActors, ['Bob']);
+    });
+
+    test('parses reply', () {
+      final root = {
+        'name': 'Ali',
+        'type': 'personal_chat',
+        'id': 1,
+        'messages': [
+          {
+            'id': 1,
+            'type': 'message',
+            'date_unixtime': '1735725600',
+            'date': '2025-01-01T10:00:00',
+            'from': 'Ali',
+            'text': 'first',
+            'text_entities': [
+              {'type': 'plain', 'text': 'first'}
+            ],
+          },
+          {
+            'id': 2,
+            'type': 'message',
+            'date_unixtime': '1735725700',
+            'date': '2025-01-01T10:01:40',
+            'from': 'Bob',
+            'reply_to_message_id': 1,
+            'text': 'ok',
+            'text_entities': [
+              {'type': 'plain', 'text': 'ok'}
+            ],
