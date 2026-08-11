@@ -122,3 +122,44 @@ void main() {
       final result = parser.parseJson(root);
       final msg = result.messages.first;
       expect(msg.media!.type, MediaType.voice);
+      expect(msg.media!.durationSeconds, 5);
+    });
+
+    test('parses sticker', () {
+      final root = {
+        'name': 'Ali',
+        'type': 'personal_chat',
+        'id': 1,
+        'messages': [
+          {
+            'id': 1,
+            'type': 'message',
+            'date_unixtime': '1735725600',
+            'date': '2025-01-01T10:00:00',
+            'from': 'Ali',
+            'file': 'stickers/sticker.webp',
+            'media_type': 'sticker',
+            'sticker_emoji': '😀',
+            'text': '',
+            'text_entities': [],
+          }
+        ]
+      };
+      final result = parser.parseJson(root);
+      expect(result.messages.first.media!.type, MediaType.sticker);
+    });
+
+    test('parses service message', () {
+      final root = {
+        'name': 'Group',
+        'type': 'private_group',
+        'id': -1,
+        'messages': [
+          {
+            'id': 1,
+            'type': 'service',
+            'date_unixtime': '1735725600',
+            'date': '2025-01-01T10:00:00',
+            'actor': 'Ali',
+            'actor_id': 'user1',
+            'action': 'invite_members',
