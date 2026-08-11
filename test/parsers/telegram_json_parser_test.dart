@@ -204,3 +204,44 @@ void main() {
             'text_entities': [
               {'type': 'plain', 'text': 'ok'}
             ],
+          },
+        ]
+      };
+      final result = parser.parseJson(root);
+      expect(result.messages[1].replyToId, 1);
+    });
+
+    test('chat preview uses last non-service message', () {
+      final root = {
+        'name': 'Ali',
+        'type': 'personal_chat',
+        'id': 1,
+        'messages': [
+          {
+            'id': 1,
+            'type': 'message',
+            'date_unixtime': '1735725600',
+            'date': '2025-01-01T10:00:00',
+            'from': 'Ali',
+            'text': 'real one',
+            'text_entities': [
+              {'type': 'plain', 'text': 'real one'}
+            ],
+          },
+          {
+            'id': 2,
+            'type': 'service',
+            'date_unixtime': '1735725700',
+            'date': '2025-01-01T10:01:40',
+            'actor': 'Ali',
+            'action': 'pin_message',
+            'text': '',
+            'text_entities': [],
+          },
+        ]
+      };
+      final result = parser.parseJson(root);
+      expect(result.chat.lastMessagePreview, 'real one');
+    });
+  });
+}
