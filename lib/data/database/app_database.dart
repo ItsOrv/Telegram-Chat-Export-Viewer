@@ -36,3 +36,41 @@ class Messages extends Table {
   IntColumn get fromId => integer().nullable()();
   TextColumn get plainText => text().withDefault(const Constant(''))();
   TextColumn get entitiesJson => text().nullable()();
+  IntColumn get replyToId => integer().nullable()();
+  TextColumn get forwardedFrom => text().nullable()();
+  DateTimeColumn get forwardedDate => dateTime().nullable()();
+  TextColumn get mediaJson => text().nullable()();
+  TextColumn get contactJson => text().nullable()();
+  TextColumn get locationJson => text().nullable()();
+  TextColumn get pollJson => text().nullable()();
+  TextColumn get action => text().nullable()();
+  TextColumn get actionActorsJson => text().nullable()();
+  TextColumn get actionTitle => text().nullable()();
+  IntColumn get viaBotId => integer().nullable()();
+  TextColumn get viaBotName => text().nullable()();
+  BoolColumn get pinned => boolean().withDefault(const Constant(false))();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {chatId, messageId}
+      ];
+}
+
+@DriftDatabase(tables: [Chats, Messages])
+class AppDatabase extends _$AppDatabase {
+  AppDatabase() : super(_openConnection());
+
+  AppDatabase.forTesting(QueryExecutor e) : super(e);
+
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) async {
+          await m.createAll();
+          await customStatement('''
+            CREATE VIRTUAL TABLE IF NOT EXISTS messages_fts USING fts5(
+              plain_text,
+              content='messages',
+              content_rowid='row_id',
