@@ -74,3 +74,41 @@ class AppDatabase extends _$AppDatabase {
               plain_text,
               content='messages',
               content_rowid='row_id',
+              tokenize='unicode61 remove_diacritics 2'
+            );
+          ''');
+          await customStatement('''
+            CREATE TRIGGER IF NOT EXISTS messages_ai AFTER INSERT ON messages BEGIN
+              INSERT INTO messages_fts(rowid, plain_text)
+              VALUES (new.row_id, new.plain_text);
+            END;
+          ''');
+          await customStatement('''
+            CREATE TRIGGER IF NOT EXISTS messages_ad AFTER DELETE ON messages BEGIN
+              INSERT INTO messages_fts(messages_fts, rowid, plain_text)
+              VALUES('delete', old.row_id, old.plain_text);
+            END;
+          ''');
+          await customStatement('''
+            CREATE TRIGGER IF NOT EXISTS messages_au AFTER UPDATE ON messages BEGIN
+              INSERT INTO messages_fts(messages_fts, rowid, plain_text)
+              VALUES('delete', old.row_id, old.plain_text);
+              INSERT INTO messages_fts(rowid, plain_text)
+              VALUES (new.row_id, new.plain_text);
+            END;
+          ''');
+          await customStatement(
+              'CREATE INDEX IF NOT EXISTS idx_messages_chat_date ON messages(chat_id, date)');
+          await customStatement(
+              'CREATE INDEX IF NOT EXISTS idx_messages_chat_id ON messages(chat_id, message_id)');
+        },
+      );
+}
+
+LazyDatabase _openConnection() {
+  return LazyDatabase(() async {
+    if (Platform.isAndroid) {
+      await applyWorkaroundToOpenSqlite3OnOldAndroidVersions();
+    }
+    final dir = await getApplicationDocumentsDirectory();
+    final dbFile = File(p.join(dir.path, 'te_reader.sqlite'));
