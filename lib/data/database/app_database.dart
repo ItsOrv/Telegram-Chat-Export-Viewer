@@ -112,3 +112,8 @@ LazyDatabase _openConnection() {
     }
     final dir = await getApplicationDocumentsDirectory();
     final dbFile = File(p.join(dir.path, 'te_reader.sqlite'));
+    final cachebase = (await getTemporaryDirectory()).path;
+    sqlite3.tempDirectory = cachebase;
+    return NativeDatabase.createInBackground(dbFile);
+  });
+}
