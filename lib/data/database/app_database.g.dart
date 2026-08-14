@@ -143,3 +143,41 @@ class $ChatsTable extends Chats with TableInfo<$ChatsTable, ChatRow> {
     } else if (isInserting) {
       context.missing(_exportRootMeta);
     }
+    if (data.containsKey('message_count')) {
+      context.handle(
+        _messageCountMeta,
+        messageCount.isAcceptableOrUnknown(
+          data['message_count']!,
+          _messageCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_message_date')) {
+      context.handle(
+        _lastMessageDateMeta,
+        lastMessageDate.isAcceptableOrUnknown(
+          data['last_message_date']!,
+          _lastMessageDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_message_preview')) {
+      context.handle(
+        _lastMessagePreviewMeta,
+        lastMessagePreview.isAcceptableOrUnknown(
+          data['last_message_preview']!,
+          _lastMessagePreviewMeta,
+        ),
+      );
+    }
+    if (data.containsKey('imported_at')) {
+      context.handle(
+        _importedAtMeta,
+        importedAt.isAcceptableOrUnknown(data['imported_at']!, _importedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
