@@ -106,3 +106,40 @@ class $ChatsTable extends Chats with TableInfo<$ChatsTable, ChatRow> {
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'chats';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ChatRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    if (data.containsKey('export_root')) {
+      context.handle(
+        _exportRootMeta,
+        exportRoot.isAcceptableOrUnknown(data['export_root']!, _exportRootMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_exportRootMeta);
+    }
