@@ -219,3 +219,41 @@ class $ChatsTable extends Chats with TableInfo<$ChatsTable, ChatRow> {
       )!,
     );
   }
+
+  @override
+  $ChatsTable createAlias(String alias) {
+    return $ChatsTable(attachedDatabase, alias);
+  }
+}
+
+class ChatRow extends DataClass implements Insertable<ChatRow> {
+  final int id;
+  final String name;
+  final String type;
+  final String exportRoot;
+  final int messageCount;
+  final DateTime? lastMessageDate;
+  final String? lastMessagePreview;
+  final DateTime importedAt;
+  const ChatRow({
+    required this.id,
+    required this.name,
+    required this.type,
+    required this.exportRoot,
+    required this.messageCount,
+    this.lastMessageDate,
+    this.lastMessagePreview,
+    required this.importedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['type'] = Variable<String>(type);
+    map['export_root'] = Variable<String>(exportRoot);
+    map['message_count'] = Variable<int>(messageCount);
+    if (!nullToAbsent || lastMessageDate != null) {
+      map['last_message_date'] = Variable<DateTime>(lastMessageDate);
+    }
+    if (!nullToAbsent || lastMessagePreview != null) {
