@@ -257,3 +257,40 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
       map['last_message_date'] = Variable<DateTime>(lastMessageDate);
     }
     if (!nullToAbsent || lastMessagePreview != null) {
+      map['last_message_preview'] = Variable<String>(lastMessagePreview);
+    }
+    map['imported_at'] = Variable<DateTime>(importedAt);
+    return map;
+  }
+
+  ChatsCompanion toCompanion(bool nullToAbsent) {
+    return ChatsCompanion(
+      id: Value(id),
+      name: Value(name),
+      type: Value(type),
+      exportRoot: Value(exportRoot),
+      messageCount: Value(messageCount),
+      lastMessageDate: lastMessageDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastMessageDate),
+      lastMessagePreview: lastMessagePreview == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastMessagePreview),
+      importedAt: Value(importedAt),
+    );
+  }
+
+  factory ChatRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ChatRow(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      type: serializer.fromJson<String>(json['type']),
+      exportRoot: serializer.fromJson<String>(json['exportRoot']),
+      messageCount: serializer.fromJson<int>(json['messageCount']),
+      lastMessageDate: serializer.fromJson<DateTime?>(json['lastMessageDate']),
+      lastMessagePreview: serializer.fromJson<String?>(
+        json['lastMessagePreview'],
