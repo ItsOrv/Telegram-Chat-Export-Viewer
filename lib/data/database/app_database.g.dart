@@ -370,3 +370,40 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
           ..write('lastMessageDate: $lastMessageDate, ')
           ..write('lastMessagePreview: $lastMessagePreview, ')
           ..write('importedAt: $importedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    type,
+    exportRoot,
+    messageCount,
+    lastMessageDate,
+    lastMessagePreview,
+    importedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ChatRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.type == this.type &&
+          other.exportRoot == this.exportRoot &&
+          other.messageCount == this.messageCount &&
+          other.lastMessageDate == this.lastMessageDate &&
+          other.lastMessagePreview == this.lastMessagePreview &&
+          other.importedAt == this.importedAt);
+}
+
+class ChatsCompanion extends UpdateCompanion<ChatRow> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String> type;
+  final Value<String> exportRoot;
+  final Value<int> messageCount;
+  final Value<DateTime?> lastMessageDate;
+  final Value<String?> lastMessagePreview;
