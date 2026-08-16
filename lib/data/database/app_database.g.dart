@@ -294,3 +294,41 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
       lastMessageDate: serializer.fromJson<DateTime?>(json['lastMessageDate']),
       lastMessagePreview: serializer.fromJson<String?>(
         json['lastMessagePreview'],
+      ),
+      importedAt: serializer.fromJson<DateTime>(json['importedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'type': serializer.toJson<String>(type),
+      'exportRoot': serializer.toJson<String>(exportRoot),
+      'messageCount': serializer.toJson<int>(messageCount),
+      'lastMessageDate': serializer.toJson<DateTime?>(lastMessageDate),
+      'lastMessagePreview': serializer.toJson<String?>(lastMessagePreview),
+      'importedAt': serializer.toJson<DateTime>(importedAt),
+    };
+  }
+
+  ChatRow copyWith({
+    int? id,
+    String? name,
+    String? type,
+    String? exportRoot,
+    int? messageCount,
+    Value<DateTime?> lastMessageDate = const Value.absent(),
+    Value<String?> lastMessagePreview = const Value.absent(),
+    DateTime? importedAt,
+  }) => ChatRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    type: type ?? this.type,
+    exportRoot: exportRoot ?? this.exportRoot,
+    messageCount: messageCount ?? this.messageCount,
+    lastMessageDate: lastMessageDate.present
+        ? lastMessageDate.value
+        : this.lastMessageDate,
+    lastMessagePreview: lastMessagePreview.present
