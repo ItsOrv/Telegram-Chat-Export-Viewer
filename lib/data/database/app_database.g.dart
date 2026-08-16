@@ -332,3 +332,41 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
         ? lastMessageDate.value
         : this.lastMessageDate,
     lastMessagePreview: lastMessagePreview.present
+        ? lastMessagePreview.value
+        : this.lastMessagePreview,
+    importedAt: importedAt ?? this.importedAt,
+  );
+  ChatRow copyWithCompanion(ChatsCompanion data) {
+    return ChatRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      type: data.type.present ? data.type.value : this.type,
+      exportRoot: data.exportRoot.present
+          ? data.exportRoot.value
+          : this.exportRoot,
+      messageCount: data.messageCount.present
+          ? data.messageCount.value
+          : this.messageCount,
+      lastMessageDate: data.lastMessageDate.present
+          ? data.lastMessageDate.value
+          : this.lastMessageDate,
+      lastMessagePreview: data.lastMessagePreview.present
+          ? data.lastMessagePreview.value
+          : this.lastMessagePreview,
+      importedAt: data.importedAt.present
+          ? data.importedAt.value
+          : this.importedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChatRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('type: $type, ')
+          ..write('exportRoot: $exportRoot, ')
+          ..write('messageCount: $messageCount, ')
+          ..write('lastMessageDate: $lastMessageDate, ')
+          ..write('lastMessagePreview: $lastMessagePreview, ')
+          ..write('importedAt: $importedAt')
