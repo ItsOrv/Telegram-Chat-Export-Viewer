@@ -483,3 +483,41 @@ class ChatsCompanion extends UpdateCompanion<ChatRow> {
     }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (exportRoot.present) {
+      map['export_root'] = Variable<String>(exportRoot.value);
+    }
+    if (messageCount.present) {
+      map['message_count'] = Variable<int>(messageCount.value);
+    }
+    if (lastMessageDate.present) {
+      map['last_message_date'] = Variable<DateTime>(lastMessageDate.value);
+    }
+    if (lastMessagePreview.present) {
+      map['last_message_preview'] = Variable<String>(lastMessagePreview.value);
+    }
+    if (importedAt.present) {
+      map['imported_at'] = Variable<DateTime>(importedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ChatsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('type: $type, ')
+          ..write('exportRoot: $exportRoot, ')
+          ..write('messageCount: $messageCount, ')
+          ..write('lastMessageDate: $lastMessageDate, ')
+          ..write('lastMessagePreview: $lastMessagePreview, ')
+          ..write('importedAt: $importedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
