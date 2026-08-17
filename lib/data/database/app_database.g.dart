@@ -407,3 +407,41 @@ class ChatsCompanion extends UpdateCompanion<ChatRow> {
   final Value<int> messageCount;
   final Value<DateTime?> lastMessageDate;
   final Value<String?> lastMessagePreview;
+  final Value<DateTime> importedAt;
+  const ChatsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.type = const Value.absent(),
+    this.exportRoot = const Value.absent(),
+    this.messageCount = const Value.absent(),
+    this.lastMessageDate = const Value.absent(),
+    this.lastMessagePreview = const Value.absent(),
+    this.importedAt = const Value.absent(),
+  });
+  ChatsCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    required String type,
+    required String exportRoot,
+    this.messageCount = const Value.absent(),
+    this.lastMessageDate = const Value.absent(),
+    this.lastMessagePreview = const Value.absent(),
+    this.importedAt = const Value.absent(),
+  }) : name = Value(name),
+       type = Value(type),
+       exportRoot = Value(exportRoot);
+  static Insertable<ChatRow> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? type,
+    Expression<String>? exportRoot,
+    Expression<int>? messageCount,
+    Expression<DateTime>? lastMessageDate,
+    Expression<String>? lastMessagePreview,
+    Expression<DateTime>? importedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (type != null) 'type': type,
+      if (exportRoot != null) 'export_root': exportRoot,
