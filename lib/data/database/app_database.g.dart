@@ -445,3 +445,41 @@ class ChatsCompanion extends UpdateCompanion<ChatRow> {
       if (name != null) 'name': name,
       if (type != null) 'type': type,
       if (exportRoot != null) 'export_root': exportRoot,
+      if (messageCount != null) 'message_count': messageCount,
+      if (lastMessageDate != null) 'last_message_date': lastMessageDate,
+      if (lastMessagePreview != null)
+        'last_message_preview': lastMessagePreview,
+      if (importedAt != null) 'imported_at': importedAt,
+    });
+  }
+
+  ChatsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String>? type,
+    Value<String>? exportRoot,
+    Value<int>? messageCount,
+    Value<DateTime?>? lastMessageDate,
+    Value<String?>? lastMessagePreview,
+    Value<DateTime>? importedAt,
+  }) {
+    return ChatsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      type: type ?? this.type,
+      exportRoot: exportRoot ?? this.exportRoot,
+      messageCount: messageCount ?? this.messageCount,
+      lastMessageDate: lastMessageDate ?? this.lastMessageDate,
+      lastMessagePreview: lastMessagePreview ?? this.lastMessagePreview,
+      importedAt: importedAt ?? this.importedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
