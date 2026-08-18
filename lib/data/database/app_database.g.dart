@@ -558,3 +558,41 @@ class $MessagesTable extends Messages
   @override
   late final GeneratedColumn<int> messageId = GeneratedColumn<int>(
     'message_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<DateTime> date = GeneratedColumn<DateTime>(
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _editedDateMeta = const VerificationMeta(
+    'editedDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> editedDate = GeneratedColumn<DateTime>(
+    'edited_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fromNameMeta = const VerificationMeta(
+    'fromName',
+  );
+  @override
