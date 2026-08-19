@@ -634,3 +634,40 @@ class $MessagesTable extends Messages
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+  );
+  static const VerificationMeta _replyToIdMeta = const VerificationMeta(
+    'replyToId',
+  );
+  @override
+  late final GeneratedColumn<int> replyToId = GeneratedColumn<int>(
+    'reply_to_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _forwardedFromMeta = const VerificationMeta(
+    'forwardedFrom',
+  );
+  @override
+  late final GeneratedColumn<String> forwardedFrom = GeneratedColumn<String>(
+    'forwarded_from',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _forwardedDateMeta = const VerificationMeta(
+    'forwardedDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> forwardedDate =
+      GeneratedColumn<DateTime>(
+        'forwarded_date',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _mediaJsonMeta = const VerificationMeta(
+    'mediaJson',
