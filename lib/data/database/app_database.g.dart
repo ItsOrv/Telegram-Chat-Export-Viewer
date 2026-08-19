@@ -596,3 +596,41 @@ class $MessagesTable extends Messages
     'fromName',
   );
   @override
+  late final GeneratedColumn<String> fromName = GeneratedColumn<String>(
+    'from_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _fromIdMeta = const VerificationMeta('fromId');
+  @override
+  late final GeneratedColumn<int> fromId = GeneratedColumn<int>(
+    'from_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _plainTextMeta = const VerificationMeta(
+    'plainText',
+  );
+  @override
+  late final GeneratedColumn<String> plainText = GeneratedColumn<String>(
+    'plain_text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _entitiesJsonMeta = const VerificationMeta(
+    'entitiesJson',
+  );
+  @override
+  late final GeneratedColumn<String> entitiesJson = GeneratedColumn<String>(
+    'entities_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
