@@ -671,3 +671,41 @@ class $MessagesTable extends Messages
       );
   static const VerificationMeta _mediaJsonMeta = const VerificationMeta(
     'mediaJson',
+  );
+  @override
+  late final GeneratedColumn<String> mediaJson = GeneratedColumn<String>(
+    'media_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _contactJsonMeta = const VerificationMeta(
+    'contactJson',
+  );
+  @override
+  late final GeneratedColumn<String> contactJson = GeneratedColumn<String>(
+    'contact_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _locationJsonMeta = const VerificationMeta(
+    'locationJson',
+  );
+  @override
+  late final GeneratedColumn<String> locationJson = GeneratedColumn<String>(
+    'location_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pollJsonMeta = const VerificationMeta(
+    'pollJson',
+  );
+  @override
+  late final GeneratedColumn<String> pollJson = GeneratedColumn<String>(
+    'poll_json',
+    aliasedName,
