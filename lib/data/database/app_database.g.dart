@@ -709,3 +709,41 @@ class $MessagesTable extends Messages
   late final GeneratedColumn<String> pollJson = GeneratedColumn<String>(
     'poll_json',
     aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _actionMeta = const VerificationMeta('action');
+  @override
+  late final GeneratedColumn<String> action = GeneratedColumn<String>(
+    'action',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _actionActorsJsonMeta = const VerificationMeta(
+    'actionActorsJson',
+  );
+  @override
+  late final GeneratedColumn<String> actionActorsJson = GeneratedColumn<String>(
+    'action_actors_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _actionTitleMeta = const VerificationMeta(
+    'actionTitle',
+  );
+  @override
+  late final GeneratedColumn<String> actionTitle = GeneratedColumn<String>(
+    'action_title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _viaBotIdMeta = const VerificationMeta(
+    'viaBotId',
+  );
