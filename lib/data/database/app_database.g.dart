@@ -747,3 +747,41 @@ class $MessagesTable extends Messages
   static const VerificationMeta _viaBotIdMeta = const VerificationMeta(
     'viaBotId',
   );
+  @override
+  late final GeneratedColumn<int> viaBotId = GeneratedColumn<int>(
+    'via_bot_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _viaBotNameMeta = const VerificationMeta(
+    'viaBotName',
+  );
+  @override
+  late final GeneratedColumn<String> viaBotName = GeneratedColumn<String>(
+    'via_bot_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pinnedMeta = const VerificationMeta('pinned');
+  @override
+  late final GeneratedColumn<bool> pinned = GeneratedColumn<bool>(
+    'pinned',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("pinned" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    rowId,
+    chatId,
+    messageId,
+    kind,
