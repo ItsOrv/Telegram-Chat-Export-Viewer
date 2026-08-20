@@ -785,3 +785,40 @@ class $MessagesTable extends Messages
     chatId,
     messageId,
     kind,
+    date,
+    editedDate,
+    fromName,
+    fromId,
+    plainText,
+    entitiesJson,
+    replyToId,
+    forwardedFrom,
+    forwardedDate,
+    mediaJson,
+    contactJson,
+    locationJson,
+    pollJson,
+    action,
+    actionActorsJson,
+    actionTitle,
+    viaBotId,
+    viaBotName,
+    pinned,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'messages';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<MessageRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('row_id')) {
+      context.handle(
+        _rowIdMeta,
+        rowId.isAcceptableOrUnknown(data['row_id']!, _rowIdMeta),
+      );
