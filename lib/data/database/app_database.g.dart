@@ -860,3 +860,41 @@ class $MessagesTable extends Messages
         _editedDateMeta,
         editedDate.isAcceptableOrUnknown(data['edited_date']!, _editedDateMeta),
       );
+    }
+    if (data.containsKey('from_name')) {
+      context.handle(
+        _fromNameMeta,
+        fromName.isAcceptableOrUnknown(data['from_name']!, _fromNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fromNameMeta);
+    }
+    if (data.containsKey('from_id')) {
+      context.handle(
+        _fromIdMeta,
+        fromId.isAcceptableOrUnknown(data['from_id']!, _fromIdMeta),
+      );
+    }
+    if (data.containsKey('plain_text')) {
+      context.handle(
+        _plainTextMeta,
+        plainText.isAcceptableOrUnknown(data['plain_text']!, _plainTextMeta),
+      );
+    }
+    if (data.containsKey('entities_json')) {
+      context.handle(
+        _entitiesJsonMeta,
+        entitiesJson.isAcceptableOrUnknown(
+          data['entities_json']!,
+          _entitiesJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('reply_to_id')) {
+      context.handle(
+        _replyToIdMeta,
+        replyToId.isAcceptableOrUnknown(data['reply_to_id']!, _replyToIdMeta),
+      );
+    }
+    if (data.containsKey('forwarded_from')) {
+      context.handle(
