@@ -898,3 +898,40 @@ class $MessagesTable extends Messages
     }
     if (data.containsKey('forwarded_from')) {
       context.handle(
+        _forwardedFromMeta,
+        forwardedFrom.isAcceptableOrUnknown(
+          data['forwarded_from']!,
+          _forwardedFromMeta,
+        ),
+      );
+    }
+    if (data.containsKey('forwarded_date')) {
+      context.handle(
+        _forwardedDateMeta,
+        forwardedDate.isAcceptableOrUnknown(
+          data['forwarded_date']!,
+          _forwardedDateMeta,
+        ),
+      );
+    }
+    if (data.containsKey('media_json')) {
+      context.handle(
+        _mediaJsonMeta,
+        mediaJson.isAcceptableOrUnknown(data['media_json']!, _mediaJsonMeta),
+      );
+    }
+    if (data.containsKey('contact_json')) {
+      context.handle(
+        _contactJsonMeta,
+        contactJson.isAcceptableOrUnknown(
+          data['contact_json']!,
+          _contactJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('location_json')) {
+      context.handle(
+        _locationJsonMeta,
+        locationJson.isAcceptableOrUnknown(
+          data['location_json']!,
+          _locationJsonMeta,
