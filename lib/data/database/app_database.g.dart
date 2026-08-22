@@ -935,3 +935,41 @@ class $MessagesTable extends Messages
         locationJson.isAcceptableOrUnknown(
           data['location_json']!,
           _locationJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('poll_json')) {
+      context.handle(
+        _pollJsonMeta,
+        pollJson.isAcceptableOrUnknown(data['poll_json']!, _pollJsonMeta),
+      );
+    }
+    if (data.containsKey('action')) {
+      context.handle(
+        _actionMeta,
+        action.isAcceptableOrUnknown(data['action']!, _actionMeta),
+      );
+    }
+    if (data.containsKey('action_actors_json')) {
+      context.handle(
+        _actionActorsJsonMeta,
+        actionActorsJson.isAcceptableOrUnknown(
+          data['action_actors_json']!,
+          _actionActorsJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('action_title')) {
+      context.handle(
+        _actionTitleMeta,
+        actionTitle.isAcceptableOrUnknown(
+          data['action_title']!,
+          _actionTitleMeta,
+        ),
+      );
+    }
+    if (data.containsKey('via_bot_id')) {
+      context.handle(
+        _viaBotIdMeta,
+        viaBotId.isAcceptableOrUnknown(data['via_bot_id']!, _viaBotIdMeta),
+      );
