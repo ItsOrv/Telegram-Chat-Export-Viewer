@@ -973,3 +973,41 @@ class $MessagesTable extends Messages
         _viaBotIdMeta,
         viaBotId.isAcceptableOrUnknown(data['via_bot_id']!, _viaBotIdMeta),
       );
+    }
+    if (data.containsKey('via_bot_name')) {
+      context.handle(
+        _viaBotNameMeta,
+        viaBotName.isAcceptableOrUnknown(
+          data['via_bot_name']!,
+          _viaBotNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('pinned')) {
+      context.handle(
+        _pinnedMeta,
+        pinned.isAcceptableOrUnknown(data['pinned']!, _pinnedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {rowId};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {chatId, messageId},
+  ];
+  @override
+  MessageRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return MessageRow(
+      rowId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}row_id'],
+      )!,
+      chatId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}chat_id'],
+      )!,
+      messageId: attachedDatabase.typeMapping.read(
