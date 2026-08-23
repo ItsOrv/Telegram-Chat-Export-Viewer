@@ -1086,3 +1086,41 @@ class $MessagesTable extends Messages
         DriftSqlType.int,
         data['${effectivePrefix}via_bot_id'],
       ),
+      viaBotName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}via_bot_name'],
+      ),
+      pinned: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}pinned'],
+      )!,
+    );
+  }
+
+  @override
+  $MessagesTable createAlias(String alias) {
+    return $MessagesTable(attachedDatabase, alias);
+  }
+}
+
+class MessageRow extends DataClass implements Insertable<MessageRow> {
+  final int rowId;
+  final int chatId;
+  final int messageId;
+  final String kind;
+  final DateTime date;
+  final DateTime? editedDate;
+  final String fromName;
+  final int? fromId;
+  final String plainText;
+  final String? entitiesJson;
+  final int? replyToId;
+  final String? forwardedFrom;
+  final DateTime? forwardedDate;
+  final String? mediaJson;
+  final String? contactJson;
+  final String? locationJson;
+  final String? pollJson;
+  final String? action;
+  final String? actionActorsJson;
+  final String? actionTitle;
