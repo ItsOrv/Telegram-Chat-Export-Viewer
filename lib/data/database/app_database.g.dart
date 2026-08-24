@@ -1199,3 +1199,41 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
       map['action_actors_json'] = Variable<String>(actionActorsJson);
     }
     if (!nullToAbsent || actionTitle != null) {
+      map['action_title'] = Variable<String>(actionTitle);
+    }
+    if (!nullToAbsent || viaBotId != null) {
+      map['via_bot_id'] = Variable<int>(viaBotId);
+    }
+    if (!nullToAbsent || viaBotName != null) {
+      map['via_bot_name'] = Variable<String>(viaBotName);
+    }
+    map['pinned'] = Variable<bool>(pinned);
+    return map;
+  }
+
+  MessagesCompanion toCompanion(bool nullToAbsent) {
+    return MessagesCompanion(
+      rowId: Value(rowId),
+      chatId: Value(chatId),
+      messageId: Value(messageId),
+      kind: Value(kind),
+      date: Value(date),
+      editedDate: editedDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(editedDate),
+      fromName: Value(fromName),
+      fromId: fromId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fromId),
+      plainText: Value(plainText),
+      entitiesJson: entitiesJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(entitiesJson),
+      replyToId: replyToId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(replyToId),
+      forwardedFrom: forwardedFrom == null && nullToAbsent
+          ? const Value.absent()
+          : Value(forwardedFrom),
+      forwardedDate: forwardedDate == null && nullToAbsent
+          ? const Value.absent()
