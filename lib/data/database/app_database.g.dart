@@ -1124,3 +1124,41 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
   final String? action;
   final String? actionActorsJson;
   final String? actionTitle;
+  final int? viaBotId;
+  final String? viaBotName;
+  final bool pinned;
+  const MessageRow({
+    required this.rowId,
+    required this.chatId,
+    required this.messageId,
+    required this.kind,
+    required this.date,
+    this.editedDate,
+    required this.fromName,
+    this.fromId,
+    required this.plainText,
+    this.entitiesJson,
+    this.replyToId,
+    this.forwardedFrom,
+    this.forwardedDate,
+    this.mediaJson,
+    this.contactJson,
+    this.locationJson,
+    this.pollJson,
+    this.action,
+    this.actionActorsJson,
+    this.actionTitle,
+    this.viaBotId,
+    this.viaBotName,
+    required this.pinned,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['row_id'] = Variable<int>(rowId);
+    map['chat_id'] = Variable<int>(chatId);
+    map['message_id'] = Variable<int>(messageId);
+    map['kind'] = Variable<String>(kind);
+    map['date'] = Variable<DateTime>(date);
+    if (!nullToAbsent || editedDate != null) {
+      map['edited_date'] = Variable<DateTime>(editedDate);
