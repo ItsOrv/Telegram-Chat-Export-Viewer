@@ -1162,3 +1162,40 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
     map['date'] = Variable<DateTime>(date);
     if (!nullToAbsent || editedDate != null) {
       map['edited_date'] = Variable<DateTime>(editedDate);
+    }
+    map['from_name'] = Variable<String>(fromName);
+    if (!nullToAbsent || fromId != null) {
+      map['from_id'] = Variable<int>(fromId);
+    }
+    map['plain_text'] = Variable<String>(plainText);
+    if (!nullToAbsent || entitiesJson != null) {
+      map['entities_json'] = Variable<String>(entitiesJson);
+    }
+    if (!nullToAbsent || replyToId != null) {
+      map['reply_to_id'] = Variable<int>(replyToId);
+    }
+    if (!nullToAbsent || forwardedFrom != null) {
+      map['forwarded_from'] = Variable<String>(forwardedFrom);
+    }
+    if (!nullToAbsent || forwardedDate != null) {
+      map['forwarded_date'] = Variable<DateTime>(forwardedDate);
+    }
+    if (!nullToAbsent || mediaJson != null) {
+      map['media_json'] = Variable<String>(mediaJson);
+    }
+    if (!nullToAbsent || contactJson != null) {
+      map['contact_json'] = Variable<String>(contactJson);
+    }
+    if (!nullToAbsent || locationJson != null) {
+      map['location_json'] = Variable<String>(locationJson);
+    }
+    if (!nullToAbsent || pollJson != null) {
+      map['poll_json'] = Variable<String>(pollJson);
+    }
+    if (!nullToAbsent || action != null) {
+      map['action'] = Variable<String>(action);
+    }
+    if (!nullToAbsent || actionActorsJson != null) {
+      map['action_actors_json'] = Variable<String>(actionActorsJson);
+    }
+    if (!nullToAbsent || actionTitle != null) {
