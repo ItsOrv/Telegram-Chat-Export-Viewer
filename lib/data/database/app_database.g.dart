@@ -1275,3 +1275,40 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return MessageRow(
+      rowId: serializer.fromJson<int>(json['rowId']),
+      chatId: serializer.fromJson<int>(json['chatId']),
+      messageId: serializer.fromJson<int>(json['messageId']),
+      kind: serializer.fromJson<String>(json['kind']),
+      date: serializer.fromJson<DateTime>(json['date']),
+      editedDate: serializer.fromJson<DateTime?>(json['editedDate']),
+      fromName: serializer.fromJson<String>(json['fromName']),
+      fromId: serializer.fromJson<int?>(json['fromId']),
+      plainText: serializer.fromJson<String>(json['plainText']),
+      entitiesJson: serializer.fromJson<String?>(json['entitiesJson']),
+      replyToId: serializer.fromJson<int?>(json['replyToId']),
+      forwardedFrom: serializer.fromJson<String?>(json['forwardedFrom']),
+      forwardedDate: serializer.fromJson<DateTime?>(json['forwardedDate']),
+      mediaJson: serializer.fromJson<String?>(json['mediaJson']),
+      contactJson: serializer.fromJson<String?>(json['contactJson']),
+      locationJson: serializer.fromJson<String?>(json['locationJson']),
+      pollJson: serializer.fromJson<String?>(json['pollJson']),
+      action: serializer.fromJson<String?>(json['action']),
+      actionActorsJson: serializer.fromJson<String?>(json['actionActorsJson']),
+      actionTitle: serializer.fromJson<String?>(json['actionTitle']),
+      viaBotId: serializer.fromJson<int?>(json['viaBotId']),
+      viaBotName: serializer.fromJson<String?>(json['viaBotName']),
+      pinned: serializer.fromJson<bool>(json['pinned']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'rowId': serializer.toJson<int>(rowId),
+      'chatId': serializer.toJson<int>(chatId),
+      'messageId': serializer.toJson<int>(messageId),
+      'kind': serializer.toJson<String>(kind),
+      'date': serializer.toJson<DateTime>(date),
+      'editedDate': serializer.toJson<DateTime?>(editedDate),
+      'fromName': serializer.toJson<String>(fromName),
+      'fromId': serializer.toJson<int?>(fromId),
