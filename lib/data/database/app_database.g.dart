@@ -1237,3 +1237,41 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
           : Value(forwardedFrom),
       forwardedDate: forwardedDate == null && nullToAbsent
           ? const Value.absent()
+          : Value(forwardedDate),
+      mediaJson: mediaJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(mediaJson),
+      contactJson: contactJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(contactJson),
+      locationJson: locationJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(locationJson),
+      pollJson: pollJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pollJson),
+      action: action == null && nullToAbsent
+          ? const Value.absent()
+          : Value(action),
+      actionActorsJson: actionActorsJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(actionActorsJson),
+      actionTitle: actionTitle == null && nullToAbsent
+          ? const Value.absent()
+          : Value(actionTitle),
+      viaBotId: viaBotId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(viaBotId),
+      viaBotName: viaBotName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(viaBotName),
+      pinned: Value(pinned),
+    );
+  }
+
+  factory MessageRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return MessageRow(
