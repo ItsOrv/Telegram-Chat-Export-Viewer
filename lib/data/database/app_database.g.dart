@@ -1388,3 +1388,41 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
   MessageRow copyWithCompanion(MessagesCompanion data) {
     return MessageRow(
       rowId: data.rowId.present ? data.rowId.value : this.rowId,
+      chatId: data.chatId.present ? data.chatId.value : this.chatId,
+      messageId: data.messageId.present ? data.messageId.value : this.messageId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      date: data.date.present ? data.date.value : this.date,
+      editedDate: data.editedDate.present
+          ? data.editedDate.value
+          : this.editedDate,
+      fromName: data.fromName.present ? data.fromName.value : this.fromName,
+      fromId: data.fromId.present ? data.fromId.value : this.fromId,
+      plainText: data.plainText.present ? data.plainText.value : this.plainText,
+      entitiesJson: data.entitiesJson.present
+          ? data.entitiesJson.value
+          : this.entitiesJson,
+      replyToId: data.replyToId.present ? data.replyToId.value : this.replyToId,
+      forwardedFrom: data.forwardedFrom.present
+          ? data.forwardedFrom.value
+          : this.forwardedFrom,
+      forwardedDate: data.forwardedDate.present
+          ? data.forwardedDate.value
+          : this.forwardedDate,
+      mediaJson: data.mediaJson.present ? data.mediaJson.value : this.mediaJson,
+      contactJson: data.contactJson.present
+          ? data.contactJson.value
+          : this.contactJson,
+      locationJson: data.locationJson.present
+          ? data.locationJson.value
+          : this.locationJson,
+      pollJson: data.pollJson.present ? data.pollJson.value : this.pollJson,
+      action: data.action.present ? data.action.value : this.action,
+      actionActorsJson: data.actionActorsJson.present
+          ? data.actionActorsJson.value
+          : this.actionActorsJson,
+      actionTitle: data.actionTitle.present
+          ? data.actionTitle.value
+          : this.actionTitle,
+      viaBotId: data.viaBotId.present ? data.viaBotId.value : this.viaBotId,
+      viaBotName: data.viaBotName.present
+          ? data.viaBotName.value
