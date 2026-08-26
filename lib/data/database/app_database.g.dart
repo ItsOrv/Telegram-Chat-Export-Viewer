@@ -1350,3 +1350,41 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
     Value<String?> pollJson = const Value.absent(),
     Value<String?> action = const Value.absent(),
     Value<String?> actionActorsJson = const Value.absent(),
+    Value<String?> actionTitle = const Value.absent(),
+    Value<int?> viaBotId = const Value.absent(),
+    Value<String?> viaBotName = const Value.absent(),
+    bool? pinned,
+  }) => MessageRow(
+    rowId: rowId ?? this.rowId,
+    chatId: chatId ?? this.chatId,
+    messageId: messageId ?? this.messageId,
+    kind: kind ?? this.kind,
+    date: date ?? this.date,
+    editedDate: editedDate.present ? editedDate.value : this.editedDate,
+    fromName: fromName ?? this.fromName,
+    fromId: fromId.present ? fromId.value : this.fromId,
+    plainText: plainText ?? this.plainText,
+    entitiesJson: entitiesJson.present ? entitiesJson.value : this.entitiesJson,
+    replyToId: replyToId.present ? replyToId.value : this.replyToId,
+    forwardedFrom: forwardedFrom.present
+        ? forwardedFrom.value
+        : this.forwardedFrom,
+    forwardedDate: forwardedDate.present
+        ? forwardedDate.value
+        : this.forwardedDate,
+    mediaJson: mediaJson.present ? mediaJson.value : this.mediaJson,
+    contactJson: contactJson.present ? contactJson.value : this.contactJson,
+    locationJson: locationJson.present ? locationJson.value : this.locationJson,
+    pollJson: pollJson.present ? pollJson.value : this.pollJson,
+    action: action.present ? action.value : this.action,
+    actionActorsJson: actionActorsJson.present
+        ? actionActorsJson.value
+        : this.actionActorsJson,
+    actionTitle: actionTitle.present ? actionTitle.value : this.actionTitle,
+    viaBotId: viaBotId.present ? viaBotId.value : this.viaBotId,
+    viaBotName: viaBotName.present ? viaBotName.value : this.viaBotName,
+    pinned: pinned ?? this.pinned,
+  );
+  MessageRow copyWithCompanion(MessagesCompanion data) {
+    return MessageRow(
+      rowId: data.rowId.present ? data.rowId.value : this.rowId,
