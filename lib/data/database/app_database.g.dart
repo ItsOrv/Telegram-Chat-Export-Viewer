@@ -1463,3 +1463,41 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
 
   @override
   int get hashCode => Object.hashAll([
+    rowId,
+    chatId,
+    messageId,
+    kind,
+    date,
+    editedDate,
+    fromName,
+    fromId,
+    plainText,
+    entitiesJson,
+    replyToId,
+    forwardedFrom,
+    forwardedDate,
+    mediaJson,
+    contactJson,
+    locationJson,
+    pollJson,
+    action,
+    actionActorsJson,
+    actionTitle,
+    viaBotId,
+    viaBotName,
+    pinned,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is MessageRow &&
+          other.rowId == this.rowId &&
+          other.chatId == this.chatId &&
+          other.messageId == this.messageId &&
+          other.kind == this.kind &&
+          other.date == this.date &&
+          other.editedDate == this.editedDate &&
+          other.fromName == this.fromName &&
+          other.fromId == this.fromId &&
+          other.plainText == this.plainText &&
+          other.entitiesJson == this.entitiesJson &&
