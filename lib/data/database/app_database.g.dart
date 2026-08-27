@@ -1426,3 +1426,40 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
       viaBotId: data.viaBotId.present ? data.viaBotId.value : this.viaBotId,
       viaBotName: data.viaBotName.present
           ? data.viaBotName.value
+          : this.viaBotName,
+      pinned: data.pinned.present ? data.pinned.value : this.pinned,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MessageRow(')
+          ..write('rowId: $rowId, ')
+          ..write('chatId: $chatId, ')
+          ..write('messageId: $messageId, ')
+          ..write('kind: $kind, ')
+          ..write('date: $date, ')
+          ..write('editedDate: $editedDate, ')
+          ..write('fromName: $fromName, ')
+          ..write('fromId: $fromId, ')
+          ..write('plainText: $plainText, ')
+          ..write('entitiesJson: $entitiesJson, ')
+          ..write('replyToId: $replyToId, ')
+          ..write('forwardedFrom: $forwardedFrom, ')
+          ..write('forwardedDate: $forwardedDate, ')
+          ..write('mediaJson: $mediaJson, ')
+          ..write('contactJson: $contactJson, ')
+          ..write('locationJson: $locationJson, ')
+          ..write('pollJson: $pollJson, ')
+          ..write('action: $action, ')
+          ..write('actionActorsJson: $actionActorsJson, ')
+          ..write('actionTitle: $actionTitle, ')
+          ..write('viaBotId: $viaBotId, ')
+          ..write('viaBotName: $viaBotName, ')
+          ..write('pinned: $pinned')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
