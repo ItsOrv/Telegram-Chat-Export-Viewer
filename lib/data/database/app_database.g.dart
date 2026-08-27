@@ -1501,3 +1501,41 @@ class MessageRow extends DataClass implements Insertable<MessageRow> {
           other.fromId == this.fromId &&
           other.plainText == this.plainText &&
           other.entitiesJson == this.entitiesJson &&
+          other.replyToId == this.replyToId &&
+          other.forwardedFrom == this.forwardedFrom &&
+          other.forwardedDate == this.forwardedDate &&
+          other.mediaJson == this.mediaJson &&
+          other.contactJson == this.contactJson &&
+          other.locationJson == this.locationJson &&
+          other.pollJson == this.pollJson &&
+          other.action == this.action &&
+          other.actionActorsJson == this.actionActorsJson &&
+          other.actionTitle == this.actionTitle &&
+          other.viaBotId == this.viaBotId &&
+          other.viaBotName == this.viaBotName &&
+          other.pinned == this.pinned);
+}
+
+class MessagesCompanion extends UpdateCompanion<MessageRow> {
+  final Value<int> rowId;
+  final Value<int> chatId;
+  final Value<int> messageId;
+  final Value<String> kind;
+  final Value<DateTime> date;
+  final Value<DateTime?> editedDate;
+  final Value<String> fromName;
+  final Value<int?> fromId;
+  final Value<String> plainText;
+  final Value<String?> entitiesJson;
+  final Value<int?> replyToId;
+  final Value<String?> forwardedFrom;
+  final Value<DateTime?> forwardedDate;
+  final Value<String?> mediaJson;
+  final Value<String?> contactJson;
+  final Value<String?> locationJson;
+  final Value<String?> pollJson;
+  final Value<String?> action;
+  final Value<String?> actionActorsJson;
+  final Value<String?> actionTitle;
+  final Value<int?> viaBotId;
+  final Value<String?> viaBotName;
