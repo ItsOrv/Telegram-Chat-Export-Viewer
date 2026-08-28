@@ -1539,3 +1539,40 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
   final Value<String?> actionTitle;
   final Value<int?> viaBotId;
   final Value<String?> viaBotName;
+  final Value<bool> pinned;
+  const MessagesCompanion({
+    this.rowId = const Value.absent(),
+    this.chatId = const Value.absent(),
+    this.messageId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.date = const Value.absent(),
+    this.editedDate = const Value.absent(),
+    this.fromName = const Value.absent(),
+    this.fromId = const Value.absent(),
+    this.plainText = const Value.absent(),
+    this.entitiesJson = const Value.absent(),
+    this.replyToId = const Value.absent(),
+    this.forwardedFrom = const Value.absent(),
+    this.forwardedDate = const Value.absent(),
+    this.mediaJson = const Value.absent(),
+    this.contactJson = const Value.absent(),
+    this.locationJson = const Value.absent(),
+    this.pollJson = const Value.absent(),
+    this.action = const Value.absent(),
+    this.actionActorsJson = const Value.absent(),
+    this.actionTitle = const Value.absent(),
+    this.viaBotId = const Value.absent(),
+    this.viaBotName = const Value.absent(),
+    this.pinned = const Value.absent(),
+  });
+  MessagesCompanion.insert({
+    this.rowId = const Value.absent(),
+    required int chatId,
+    required int messageId,
+    required String kind,
+    required DateTime date,
+    this.editedDate = const Value.absent(),
+    required String fromName,
+    this.fromId = const Value.absent(),
+    this.plainText = const Value.absent(),
+    this.entitiesJson = const Value.absent(),
