@@ -1727,3 +1727,41 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
     }
     if (plainText.present) {
       map['plain_text'] = Variable<String>(plainText.value);
+    }
+    if (entitiesJson.present) {
+      map['entities_json'] = Variable<String>(entitiesJson.value);
+    }
+    if (replyToId.present) {
+      map['reply_to_id'] = Variable<int>(replyToId.value);
+    }
+    if (forwardedFrom.present) {
+      map['forwarded_from'] = Variable<String>(forwardedFrom.value);
+    }
+    if (forwardedDate.present) {
+      map['forwarded_date'] = Variable<DateTime>(forwardedDate.value);
+    }
+    if (mediaJson.present) {
+      map['media_json'] = Variable<String>(mediaJson.value);
+    }
+    if (contactJson.present) {
+      map['contact_json'] = Variable<String>(contactJson.value);
+    }
+    if (locationJson.present) {
+      map['location_json'] = Variable<String>(locationJson.value);
+    }
+    if (pollJson.present) {
+      map['poll_json'] = Variable<String>(pollJson.value);
+    }
+    if (action.present) {
+      map['action'] = Variable<String>(action.value);
+    }
+    if (actionActorsJson.present) {
+      map['action_actors_json'] = Variable<String>(actionActorsJson.value);
+    }
+    if (actionTitle.present) {
+      map['action_title'] = Variable<String>(actionTitle.value);
+    }
+    if (viaBotId.present) {
+      map['via_bot_id'] = Variable<int>(viaBotId.value);
+    }
+    if (viaBotName.present) {
