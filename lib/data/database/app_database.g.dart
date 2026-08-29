@@ -1690,3 +1690,40 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
       locationJson: locationJson ?? this.locationJson,
       pollJson: pollJson ?? this.pollJson,
       action: action ?? this.action,
+      actionActorsJson: actionActorsJson ?? this.actionActorsJson,
+      actionTitle: actionTitle ?? this.actionTitle,
+      viaBotId: viaBotId ?? this.viaBotId,
+      viaBotName: viaBotName ?? this.viaBotName,
+      pinned: pinned ?? this.pinned,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (rowId.present) {
+      map['row_id'] = Variable<int>(rowId.value);
+    }
+    if (chatId.present) {
+      map['chat_id'] = Variable<int>(chatId.value);
+    }
+    if (messageId.present) {
+      map['message_id'] = Variable<int>(messageId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<DateTime>(date.value);
+    }
+    if (editedDate.present) {
+      map['edited_date'] = Variable<DateTime>(editedDate.value);
+    }
+    if (fromName.present) {
+      map['from_name'] = Variable<String>(fromName.value);
+    }
+    if (fromId.present) {
+      map['from_id'] = Variable<int>(fromId.value);
+    }
+    if (plainText.present) {
+      map['plain_text'] = Variable<String>(plainText.value);
