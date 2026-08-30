@@ -1840,3 +1840,41 @@ typedef $$ChatsTableCreateCompanionBuilder =
 typedef $$ChatsTableUpdateCompanionBuilder =
     ChatsCompanion Function({
       Value<int> id,
+      Value<String> name,
+      Value<String> type,
+      Value<String> exportRoot,
+      Value<int> messageCount,
+      Value<DateTime?> lastMessageDate,
+      Value<String?> lastMessagePreview,
+      Value<DateTime> importedAt,
+    });
+
+final class $$ChatsTableReferences
+    extends BaseReferences<_$AppDatabase, $ChatsTable, ChatRow> {
+  $$ChatsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$MessagesTable, List<MessageRow>>
+  _messagesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.messages,
+    aliasName: $_aliasNameGenerator(db.chats.id, db.messages.chatId),
+  );
+
+  $$MessagesTableProcessedTableManager get messagesRefs {
+    final manager = $$MessagesTableTableManager(
+      $_db,
+      $_db.messages,
+    ).filter((f) => f.chatId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_messagesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$ChatsTableFilterComposer extends Composer<_$AppDatabase, $ChatsTable> {
+  $$ChatsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
