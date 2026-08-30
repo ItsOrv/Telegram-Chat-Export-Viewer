@@ -1803,3 +1803,40 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
         .toString();
   }
 }
+
+abstract class _$AppDatabase extends GeneratedDatabase {
+  _$AppDatabase(QueryExecutor e) : super(e);
+  $AppDatabaseManager get managers => $AppDatabaseManager(this);
+  late final $ChatsTable chats = $ChatsTable(this);
+  late final $MessagesTable messages = $MessagesTable(this);
+  @override
+  Iterable<TableInfo<Table, Object?>> get allTables =>
+      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  @override
+  List<DatabaseSchemaEntity> get allSchemaEntities => [chats, messages];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'chats',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('messages', kind: UpdateKind.delete)],
+    ),
+  ]);
+}
+
+typedef $$ChatsTableCreateCompanionBuilder =
+    ChatsCompanion Function({
+      Value<int> id,
+      required String name,
+      required String type,
+      required String exportRoot,
+      Value<int> messageCount,
+      Value<DateTime?> lastMessageDate,
+      Value<String?> lastMessagePreview,
+      Value<DateTime> importedAt,
+    });
+typedef $$ChatsTableUpdateCompanionBuilder =
+    ChatsCompanion Function({
+      Value<int> id,
