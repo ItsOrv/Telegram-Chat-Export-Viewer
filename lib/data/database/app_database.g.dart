@@ -1765,3 +1765,41 @@ class MessagesCompanion extends UpdateCompanion<MessageRow> {
       map['via_bot_id'] = Variable<int>(viaBotId.value);
     }
     if (viaBotName.present) {
+      map['via_bot_name'] = Variable<String>(viaBotName.value);
+    }
+    if (pinned.present) {
+      map['pinned'] = Variable<bool>(pinned.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('MessagesCompanion(')
+          ..write('rowId: $rowId, ')
+          ..write('chatId: $chatId, ')
+          ..write('messageId: $messageId, ')
+          ..write('kind: $kind, ')
+          ..write('date: $date, ')
+          ..write('editedDate: $editedDate, ')
+          ..write('fromName: $fromName, ')
+          ..write('fromId: $fromId, ')
+          ..write('plainText: $plainText, ')
+          ..write('entitiesJson: $entitiesJson, ')
+          ..write('replyToId: $replyToId, ')
+          ..write('forwardedFrom: $forwardedFrom, ')
+          ..write('forwardedDate: $forwardedDate, ')
+          ..write('mediaJson: $mediaJson, ')
+          ..write('contactJson: $contactJson, ')
+          ..write('locationJson: $locationJson, ')
+          ..write('pollJson: $pollJson, ')
+          ..write('action: $action, ')
+          ..write('actionActorsJson: $actionActorsJson, ')
+          ..write('actionTitle: $actionTitle, ')
+          ..write('viaBotId: $viaBotId, ')
+          ..write('viaBotName: $viaBotName, ')
+          ..write('pinned: $pinned')
+          ..write(')'))
+        .toString();
+  }
+}
