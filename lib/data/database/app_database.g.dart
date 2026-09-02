@@ -2067,3 +2067,40 @@ class $$ChatsTableAnnotationComposer
 
 class $$ChatsTableTableManager
     extends
+        RootTableManager<
+          _$AppDatabase,
+          $ChatsTable,
+          ChatRow,
+          $$ChatsTableFilterComposer,
+          $$ChatsTableOrderingComposer,
+          $$ChatsTableAnnotationComposer,
+          $$ChatsTableCreateCompanionBuilder,
+          $$ChatsTableUpdateCompanionBuilder,
+          (ChatRow, $$ChatsTableReferences),
+          ChatRow,
+          PrefetchHooks Function({bool messagesRefs})
+        > {
+  $$ChatsTableTableManager(_$AppDatabase db, $ChatsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ChatsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ChatsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ChatsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<String> exportRoot = const Value.absent(),
+                Value<int> messageCount = const Value.absent(),
+                Value<DateTime?> lastMessageDate = const Value.absent(),
+                Value<String?> lastMessagePreview = const Value.absent(),
+                Value<DateTime> importedAt = const Value.absent(),
+              }) => ChatsCompanion(
+                id: id,
+                name: name,
