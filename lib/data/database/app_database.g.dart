@@ -2104,3 +2104,41 @@ class $$ChatsTableTableManager
               }) => ChatsCompanion(
                 id: id,
                 name: name,
+                type: type,
+                exportRoot: exportRoot,
+                messageCount: messageCount,
+                lastMessageDate: lastMessageDate,
+                lastMessagePreview: lastMessagePreview,
+                importedAt: importedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                required String type,
+                required String exportRoot,
+                Value<int> messageCount = const Value.absent(),
+                Value<DateTime?> lastMessageDate = const Value.absent(),
+                Value<String?> lastMessagePreview = const Value.absent(),
+                Value<DateTime> importedAt = const Value.absent(),
+              }) => ChatsCompanion.insert(
+                id: id,
+                name: name,
+                type: type,
+                exportRoot: exportRoot,
+                messageCount: messageCount,
+                lastMessageDate: lastMessageDate,
+                lastMessagePreview: lastMessagePreview,
+                importedAt: importedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) =>
+                    (e.readTable(table), $$ChatsTableReferences(db, table, e)),
+              )
+              .toList(),
+          prefetchHooksCallback: ({messagesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (messagesRefs) db.messages],
+              addJoins: null,
