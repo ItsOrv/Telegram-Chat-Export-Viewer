@@ -2217,3 +2217,41 @@ typedef $$MessagesTableUpdateCompanionBuilder =
       Value<String?> entitiesJson,
       Value<int?> replyToId,
       Value<String?> forwardedFrom,
+      Value<DateTime?> forwardedDate,
+      Value<String?> mediaJson,
+      Value<String?> contactJson,
+      Value<String?> locationJson,
+      Value<String?> pollJson,
+      Value<String?> action,
+      Value<String?> actionActorsJson,
+      Value<String?> actionTitle,
+      Value<int?> viaBotId,
+      Value<String?> viaBotName,
+      Value<bool> pinned,
+    });
+
+final class $$MessagesTableReferences
+    extends BaseReferences<_$AppDatabase, $MessagesTable, MessageRow> {
+  $$MessagesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ChatsTable _chatIdTable(_$AppDatabase db) => db.chats.createAlias(
+    $_aliasNameGenerator(db.messages.chatId, db.chats.id),
+  );
+
+  $$ChatsTableProcessedTableManager get chatId {
+    final $_column = $_itemColumn<int>('chat_id')!;
+
+    final manager = $$ChatsTableTableManager(
+      $_db,
+      $_db.chats,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_chatIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$MessagesTableFilterComposer
+    extends Composer<_$AppDatabase, $MessagesTable> {
