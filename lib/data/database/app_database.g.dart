@@ -2293,3 +2293,41 @@ class $$MessagesTableFilterComposer
   );
 
   ColumnFilters<int> get fromId => $composableBuilder(
+    column: $table.fromId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get plainText => $composableBuilder(
+    column: $table.plainText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get entitiesJson => $composableBuilder(
+    column: $table.entitiesJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get replyToId => $composableBuilder(
+    column: $table.replyToId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get forwardedFrom => $composableBuilder(
+    column: $table.forwardedFrom,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get forwardedDate => $composableBuilder(
+    column: $table.forwardedDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get mediaJson => $composableBuilder(
+    column: $table.mediaJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contactJson => $composableBuilder(
+    column: $table.contactJson,
+    builder: (column) => ColumnFilters(column),
+  );
