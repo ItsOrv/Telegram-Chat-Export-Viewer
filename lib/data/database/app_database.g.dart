@@ -2331,3 +2331,40 @@ class $$MessagesTableFilterComposer
     column: $table.contactJson,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get locationJson => $composableBuilder(
+    column: $table.locationJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get pollJson => $composableBuilder(
+    column: $table.pollJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get action => $composableBuilder(
+    column: $table.action,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get actionActorsJson => $composableBuilder(
+    column: $table.actionActorsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get actionTitle => $composableBuilder(
+    column: $table.actionTitle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get viaBotId => $composableBuilder(
+    column: $table.viaBotId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get viaBotName => $composableBuilder(
+    column: $table.viaBotName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get pinned => $composableBuilder(
