@@ -2444,3 +2444,40 @@ class $$MessagesTableOrderingComposer
     column: $table.plainText,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get entitiesJson => $composableBuilder(
+    column: $table.entitiesJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get replyToId => $composableBuilder(
+    column: $table.replyToId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get forwardedFrom => $composableBuilder(
+    column: $table.forwardedFrom,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get forwardedDate => $composableBuilder(
+    column: $table.forwardedDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get mediaJson => $composableBuilder(
+    column: $table.mediaJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get contactJson => $composableBuilder(
+    column: $table.contactJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get locationJson => $composableBuilder(
+    column: $table.locationJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get pollJson => $composableBuilder(
