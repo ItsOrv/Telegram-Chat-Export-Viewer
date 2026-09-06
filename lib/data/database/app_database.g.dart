@@ -2557,3 +2557,41 @@ class $$MessagesTableAnnotationComposer
   GeneratedColumn<String> get kind =>
       $composableBuilder(column: $table.kind, builder: (column) => column);
 
+  GeneratedColumn<DateTime> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get editedDate => $composableBuilder(
+    column: $table.editedDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get fromName =>
+      $composableBuilder(column: $table.fromName, builder: (column) => column);
+
+  GeneratedColumn<int> get fromId =>
+      $composableBuilder(column: $table.fromId, builder: (column) => column);
+
+  GeneratedColumn<String> get plainText =>
+      $composableBuilder(column: $table.plainText, builder: (column) => column);
+
+  GeneratedColumn<String> get entitiesJson => $composableBuilder(
+    column: $table.entitiesJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get replyToId =>
+      $composableBuilder(column: $table.replyToId, builder: (column) => column);
+
+  GeneratedColumn<String> get forwardedFrom => $composableBuilder(
+    column: $table.forwardedFrom,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get forwardedDate => $composableBuilder(
+    column: $table.forwardedDate,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get mediaJson =>
+      $composableBuilder(column: $table.mediaJson, builder: (column) => column);
+
