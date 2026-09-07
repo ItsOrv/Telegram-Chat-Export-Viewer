@@ -2595,3 +2595,40 @@ class $$MessagesTableAnnotationComposer
   GeneratedColumn<String> get mediaJson =>
       $composableBuilder(column: $table.mediaJson, builder: (column) => column);
 
+  GeneratedColumn<String> get contactJson => $composableBuilder(
+    column: $table.contactJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get locationJson => $composableBuilder(
+    column: $table.locationJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get pollJson =>
+      $composableBuilder(column: $table.pollJson, builder: (column) => column);
+
+  GeneratedColumn<String> get action =>
+      $composableBuilder(column: $table.action, builder: (column) => column);
+
+  GeneratedColumn<String> get actionActorsJson => $composableBuilder(
+    column: $table.actionActorsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get actionTitle => $composableBuilder(
+    column: $table.actionTitle,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get viaBotId =>
+      $composableBuilder(column: $table.viaBotId, builder: (column) => column);
+
+  GeneratedColumn<String> get viaBotName => $composableBuilder(
+    column: $table.viaBotName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get pinned =>
+      $composableBuilder(column: $table.pinned, builder: (column) => column);
+
