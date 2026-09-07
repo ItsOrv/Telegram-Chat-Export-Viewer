@@ -2670,3 +2670,41 @@ class $$MessagesTableTableManager
           (MessageRow, $$MessagesTableReferences),
           MessageRow,
           PrefetchHooks Function({bool chatId})
+        > {
+  $$MessagesTableTableManager(_$AppDatabase db, $MessagesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$MessagesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$MessagesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$MessagesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> rowId = const Value.absent(),
+                Value<int> chatId = const Value.absent(),
+                Value<int> messageId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<DateTime> date = const Value.absent(),
+                Value<DateTime?> editedDate = const Value.absent(),
+                Value<String> fromName = const Value.absent(),
+                Value<int?> fromId = const Value.absent(),
+                Value<String> plainText = const Value.absent(),
+                Value<String?> entitiesJson = const Value.absent(),
+                Value<int?> replyToId = const Value.absent(),
+                Value<String?> forwardedFrom = const Value.absent(),
+                Value<DateTime?> forwardedDate = const Value.absent(),
+                Value<String?> mediaJson = const Value.absent(),
+                Value<String?> contactJson = const Value.absent(),
+                Value<String?> locationJson = const Value.absent(),
+                Value<String?> pollJson = const Value.absent(),
+                Value<String?> action = const Value.absent(),
+                Value<String?> actionActorsJson = const Value.absent(),
+                Value<String?> actionTitle = const Value.absent(),
+                Value<int?> viaBotId = const Value.absent(),
+                Value<String?> viaBotName = const Value.absent(),
+                Value<bool> pinned = const Value.absent(),
+              }) => MessagesCompanion(
