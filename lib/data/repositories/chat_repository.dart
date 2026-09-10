@@ -81,3 +81,45 @@ class ChatRepository {
         .getSingleOrNull();
     return row == null ? null : _chatFromRow(row);
   }
+
+  Future<int> deleteChat(int id) async {
+    return _db.transaction(() async {
+      await (_db.delete(_db.messages)..where((t) => t.chatId.equals(id))).go();
+      return (_db.delete(_db.chats)..where((t) => t.id.equals(id))).go();
+    });
+  }
+
+  Future<List<Message>> loadPage({
+    required int chatId,
+    required int limit,
+    int? beforeRowId,
+    int? afterRowId,
+  }) async {
+    final query = _db.select(_db.messages)..where((t) => t.chatId.equals(chatId));
+    if (beforeRowId != null) {
+      query.where((t) => t.rowId.isSmallerThanValue(beforeRowId));
+      query.orderBy([(t) => OrderingTerm(expression: t.rowId, mode: OrderingMode.desc)]);
+    } else if (afterRowId != null) {
+      query.where((t) => t.rowId.isBiggerThanValue(afterRowId));
+      query.orderBy([(t) => OrderingTerm(expression: t.rowId, mode: OrderingMode.asc)]);
+    } else {
+      query.orderBy([(t) => OrderingTerm(expression: t.rowId, mode: OrderingMode.desc)]);
+    }
+    query.limit(limit);
+    final rows = await query.get();
+    final ordered = beforeRowId == null && afterRowId == null
+        ? rows.reversed.toList()
+        : rows;
+    return ordered.map(_messageFromRow).toList();
+  }
+
+  Future<List<MessageRow>> searchByText(
+      {required String query, int limit = 100}) async {
+    if (query.trim().isEmpty) return const [];
+    final escaped = query.replaceAll('"', '""');
+    final result = await _db.customSelect(
+      'SELECT m.* FROM messages m '
+      'JOIN messages_fts f ON f.rowid = m.row_id '
+      'WHERE messages_fts MATCH ? '
+      'ORDER BY m.date DESC LIMIT ?',
+      variables: [Variable.withString('"$escaped"*'), Variable.withInt(limit)],
