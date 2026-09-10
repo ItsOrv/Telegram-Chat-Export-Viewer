@@ -123,3 +123,44 @@ class ChatRepository {
       'WHERE messages_fts MATCH ? '
       'ORDER BY m.date DESC LIMIT ?',
       variables: [Variable.withString('"$escaped"*'), Variable.withInt(limit)],
+      readsFrom: {_db.messages},
+    ).get();
+    return result.map((r) => _db.messages.map(r.data)).toList();
+  }
+
+  Chat _chatFromRow(ChatRow r) => Chat(
+        id: r.id,
+        name: r.name,
+        type: Chat.parseType(r.type),
+        exportRoot: r.exportRoot,
+        messageCount: r.messageCount,
+        lastMessageDate: r.lastMessageDate,
+        lastMessagePreview: r.lastMessagePreview,
+      );
+
+  Message _messageFromRow(MessageRow r) => Message(
+        id: r.messageId,
+        kind: r.kind == 'service' ? MessageKind.service : MessageKind.message,
+        date: r.date,
+        editedDate: r.editedDate,
+        fromName: r.fromName,
+        fromId: r.fromId,
+        entities: _decodeEntities(r.entitiesJson),
+        replyToId: r.replyToId,
+        forwardedFrom: r.forwardedFrom,
+        forwardedDate: r.forwardedDate,
+        media: _decodeMedia(r.mediaJson),
+        contact: _decodeContact(r.contactJson),
+        location: _decodeLocation(r.locationJson),
+        poll: _decodePoll(r.pollJson),
+        action: _decodeAction(r.action),
+        actionActors: _decodeActors(r.actionActorsJson),
+        actionTitle: r.actionTitle,
+        viaBotId: r.viaBotId,
+        viaBotName: r.viaBotName,
+        pinned: r.pinned,
+      );
+
+  String? _encodeEntities(List<TextEntity> entities) {
+    if (entities.isEmpty) return null;
+    return json.encode(entities
