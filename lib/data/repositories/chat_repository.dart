@@ -164,3 +164,44 @@ class ChatRepository {
   String? _encodeEntities(List<TextEntity> entities) {
     if (entities.isEmpty) return null;
     return json.encode(entities
+        .map((e) => {
+              'type': e.type.name,
+              'text': e.text,
+              if (e.href != null) 'href': e.href,
+              if (e.userId != null) 'user_id': e.userId,
+              if (e.language != null) 'language': e.language,
+              if (e.documentId != null) 'document_id': e.documentId,
+            })
+        .toList());
+  }
+
+  List<TextEntity> _decodeEntities(String? raw) {
+    if (raw == null || raw.isEmpty) return const [];
+    final list = json.decode(raw) as List;
+    return list.map((e) {
+      final m = e as Map<String, dynamic>;
+      return TextEntity(
+        type: _entityType(m['type'] as String),
+        text: m['text'] as String? ?? '',
+        href: m['href'] as String?,
+        userId: m['user_id'] as int?,
+        language: m['language'] as String?,
+        documentId: m['document_id']?.toString(),
+      );
+    }).toList();
+  }
+
+  EntityType _entityType(String name) {
+    for (final t in EntityType.values) {
+      if (t.name == name) return t;
+    }
+    return EntityType.plain;
+  }
+
+  String? _encodeMedia(MediaAttachment? m) {
+    if (m == null) return null;
+    return json.encode({
+      'type': m.type.name,
+      if (m.path != null) 'path': m.path,
+      if (m.thumbnail != null) 'thumbnail': m.thumbnail,
+      if (m.width != null) 'width': m.width,
