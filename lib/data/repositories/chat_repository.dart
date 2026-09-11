@@ -205,3 +205,45 @@ class ChatRepository {
       if (m.path != null) 'path': m.path,
       if (m.thumbnail != null) 'thumbnail': m.thumbnail,
       if (m.width != null) 'width': m.width,
+      if (m.height != null) 'height': m.height,
+      if (m.durationSeconds != null) 'duration_seconds': m.durationSeconds,
+      if (m.mimeType != null) 'mime_type': m.mimeType,
+      if (m.fileName != null) 'file_name': m.fileName,
+      if (m.fileSize != null) 'file_size': m.fileSize,
+      if (m.title != null) 'title': m.title,
+      if (m.performer != null) 'performer': m.performer,
+      'sticker': m.sticker,
+    });
+  }
+
+  MediaAttachment? _decodeMedia(String? raw) {
+    if (raw == null) return null;
+    final m = json.decode(raw) as Map<String, dynamic>;
+    return MediaAttachment(
+      type: _mediaType(m['type'] as String),
+      path: m['path'] as String?,
+      thumbnail: m['thumbnail'] as String?,
+      width: m['width'] as int?,
+      height: m['height'] as int?,
+      durationSeconds: m['duration_seconds'] as int?,
+      mimeType: m['mime_type'] as String?,
+      fileName: m['file_name'] as String?,
+      fileSize: m['file_size'] as int?,
+      title: m['title'] as String?,
+      performer: m['performer'] as String?,
+      sticker: m['sticker'] as bool? ?? false,
+    );
+  }
+
+  MediaType _mediaType(String name) {
+    for (final t in MediaType.values) {
+      if (t.name == name) return t;
+    }
+    return MediaType.unknown;
+  }
+
+  String? _encodeContact(ContactInfo? c) {
+    if (c == null) return null;
+    return json.encode({
+      'first_name': c.firstName,
+      if (c.lastName != null) 'last_name': c.lastName,
