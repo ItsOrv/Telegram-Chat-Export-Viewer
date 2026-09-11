@@ -247,3 +247,44 @@ class ChatRepository {
     return json.encode({
       'first_name': c.firstName,
       if (c.lastName != null) 'last_name': c.lastName,
+      if (c.phoneNumber != null) 'phone_number': c.phoneNumber,
+      if (c.vcard != null) 'vcard': c.vcard,
+    });
+  }
+
+  ContactInfo? _decodeContact(String? raw) {
+    if (raw == null) return null;
+    final m = json.decode(raw) as Map<String, dynamic>;
+    return ContactInfo(
+      firstName: m['first_name'] as String? ?? '',
+      lastName: m['last_name'] as String?,
+      phoneNumber: m['phone_number'] as String?,
+      vcard: m['vcard'] as String?,
+    );
+  }
+
+  String? _encodeLocation(LocationInfo? l) {
+    if (l == null) return null;
+    return json.encode({
+      'latitude': l.latitude,
+      'longitude': l.longitude,
+      if (l.title != null) 'title': l.title,
+      if (l.address != null) 'address': l.address,
+      if (l.livePeriodSeconds != null) 'live_period_seconds': l.livePeriodSeconds,
+    });
+  }
+
+  LocationInfo? _decodeLocation(String? raw) {
+    if (raw == null) return null;
+    final m = json.decode(raw) as Map<String, dynamic>;
+    return LocationInfo(
+      latitude: (m['latitude'] as num).toDouble(),
+      longitude: (m['longitude'] as num).toDouble(),
+      title: m['title'] as String?,
+      address: m['address'] as String?,
+      livePeriodSeconds: m['live_period_seconds'] as int?,
+    );
+  }
+
+  String? _encodePoll(PollInfo? p) {
+    if (p == null) return null;
