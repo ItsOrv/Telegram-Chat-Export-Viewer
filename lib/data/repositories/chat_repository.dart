@@ -288,3 +288,44 @@ class ChatRepository {
 
   String? _encodePoll(PollInfo? p) {
     if (p == null) return null;
+    return json.encode({
+      'question': p.question,
+      'total_voters': p.totalVoters,
+      'closed': p.closed,
+      'answers': p.answers
+          .map((a) => {'text': a.text, 'voters': a.voters, 'chosen': a.chosen})
+          .toList(),
+    });
+  }
+
+  PollInfo? _decodePoll(String? raw) {
+    if (raw == null) return null;
+    final m = json.decode(raw) as Map<String, dynamic>;
+    final answers = (m['answers'] as List)
+        .map((a) => PollAnswer(
+              text: a['text'] as String,
+              voters: a['voters'] as int? ?? 0,
+              chosen: a['chosen'] as bool? ?? false,
+            ))
+        .toList();
+    return PollInfo(
+      question: m['question'] as String,
+      answers: answers,
+      totalVoters: m['total_voters'] as int? ?? 0,
+      closed: m['closed'] as bool? ?? false,
+    );
+  }
+
+  ServiceAction? _decodeAction(String? name) {
+    if (name == null) return null;
+    for (final a in ServiceAction.values) {
+      if (a.name == name) return a;
+    }
+    return ServiceAction.unknown;
+  }
+
+  List<String> _decodeActors(String? raw) {
+    if (raw == null) return const [];
+    return (json.decode(raw) as List).cast<String>();
+  }
+}
