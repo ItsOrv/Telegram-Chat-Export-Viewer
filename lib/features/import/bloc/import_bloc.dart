@@ -37,3 +37,41 @@ class ImportState extends Equatable {
     this.inProgress = false,
     this.statusText,
     this.chatsImported = 0,
+    this.error,
+    this.importedChatIds = const [],
+  });
+
+  ImportState copyWith({
+    bool? inProgress,
+    String? statusText,
+    int? chatsImported,
+    String? error,
+    List<int>? importedChatIds,
+  }) =>
+      ImportState(
+        inProgress: inProgress ?? this.inProgress,
+        statusText: statusText ?? this.statusText,
+        chatsImported: chatsImported ?? this.chatsImported,
+        error: error,
+        importedChatIds: importedChatIds ?? this.importedChatIds,
+      );
+
+  @override
+  List<Object?> get props =>
+      [inProgress, statusText, chatsImported, error, importedChatIds];
+}
+
+class ImportBloc extends Bloc<ImportEvent, ImportState> {
+  ImportBloc(this._repo) : super(const ImportState()) {
+    on<ImportPathRequested>(_onRequested);
+    on<ImportReset>((_, emit) => emit(const ImportState()));
+  }
+
+  final ChatRepository _repo;
+
+  Future<void> _onRequested(
+      ImportPathRequested event, Emitter<ImportState> emit) async {
+    emit(state.copyWith(
+      inProgress: true,
+      statusText: 'Looking for result.json...',
+      chatsImported: 0,
