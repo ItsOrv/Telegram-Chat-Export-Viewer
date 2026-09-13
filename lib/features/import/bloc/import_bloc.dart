@@ -1,0 +1,39 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:path/path.dart' as p;
+
+import '../../../data/models/chat.dart';
+import '../../../data/parsers/telegram_json_parser.dart';
+import '../../../data/repositories/chat_repository.dart';
+
+abstract class ImportEvent extends Equatable {
+  const ImportEvent();
+  @override
+  List<Object?> get props => [];
+}
+
+class ImportPathRequested extends ImportEvent {
+  const ImportPathRequested(this.path);
+  final String path;
+  @override
+  List<Object?> get props => [path];
+}
+
+class ImportReset extends ImportEvent {
+  const ImportReset();
+}
+
+class ImportState extends Equatable {
+  final bool inProgress;
+  final String? statusText;
+  final int chatsImported;
+  final String? error;
+  final List<int> importedChatIds;
+
+  const ImportState({
+    this.inProgress = false,
+    this.statusText,
+    this.chatsImported = 0,
