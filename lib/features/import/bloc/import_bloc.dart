@@ -113,3 +113,41 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
       emit(state.copyWith(
         inProgress: false,
         statusText: null,
+        chatsImported: count,
+        importedChatIds: imported,
+      ));
+    } catch (e) {
+      emit(state.copyWith(
+        inProgress: false,
+        error: 'Failed: $e',
+        statusText: null,
+      ));
+    }
+  }
+
+  Future<List<File>> _findResultJsonFiles(String root) async {
+    final results = <File>[];
+    final entity = FileSystemEntity.typeSync(root);
+    if (entity == FileSystemEntityType.file) {
+      final f = File(root);
+      if (p.basename(f.path).toLowerCase() == 'result.json') results.add(f);
+      return results;
+    }
+    final dir = Directory(root);
+    if (!dir.existsSync()) return results;
+
+    await for (final ent in dir.list(recursive: true, followLinks: false)) {
+      if (ent is File && p.basename(ent.path).toLowerCase() == 'result.json') {
+        results.add(ent);
+      }
+    }
+    return results;
+  }
+}
+
+class ParsedExportAggregate extends Equatable {
+  final List<ParsedExport> exports;
+  const ParsedExportAggregate(this.exports);
+  @override
+  List<Object?> get props => [exports];
+}
