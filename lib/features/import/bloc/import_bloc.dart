@@ -75,3 +75,41 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
       inProgress: true,
       statusText: 'Looking for result.json...',
       chatsImported: 0,
+      importedChatIds: const [],
+    ));
+
+    try {
+      final jsonFiles = await _findResultJsonFiles(event.path);
+      if (jsonFiles.isEmpty) {
+        emit(state.copyWith(
+          inProgress: false,
+          error: 'No result.json found in the selected folder',
+          statusText: null,
+        ));
+        return;
+      }
+
+      final imported = <int>[];
+      var count = 0;
+      for (final f in jsonFiles) {
+        emit(state.copyWith(
+          inProgress: true,
+          statusText: 'Parsing ${p.basename(f.parent.path)}...',
+        ));
+        final root = f.parent.path;
+        final parser = TelegramJsonParser(exportRoot: root);
+        final result = await parser.parseFile(f.path);
+        await _repo.upsertChat(result.chat);
+        emit(state.copyWith(
+          inProgress: true,
+          statusText:
+              'Saving ${result.messages.length} messages for ${result.chat.name}...',
+        ));
+        await _repo.insertMessages(result.chat.id, result.messages);
+        imported.add(result.chat.id);
+        count++;
+      }
+
+      emit(state.copyWith(
+        inProgress: false,
+        statusText: null,
