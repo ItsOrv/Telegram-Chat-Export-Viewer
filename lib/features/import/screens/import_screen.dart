@@ -44,3 +44,49 @@ class ImportScreen extends StatelessWidget {
               SnackBar(
                 content: Text('Imported ${state.chatsImported} chat(s)'),
               ),
+            );
+            if (standalone) Navigator.of(context).maybePop();
+          }
+          if (state.error != null) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(state.error!)),
+            );
+          }
+        },
+        builder: (context, state) {
+          if (state.inProgress) {
+            return _progress(state.statusText ?? 'Importing...');
+          }
+          return _empty(context);
+        },
+      ),
+    );
+  }
+
+  Widget _progress(String text) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const CircularProgressIndicator(
+            color: TelegramColors.appBar,
+          ),
+          const SizedBox(height: 20),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32),
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 14, color: TelegramColors.textSecondary),
+            ),
+          )
+        ],
+      ),
+    );
+  }
+
+  Widget _empty(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
