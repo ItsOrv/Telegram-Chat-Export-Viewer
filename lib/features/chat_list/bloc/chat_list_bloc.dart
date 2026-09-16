@@ -37,3 +37,41 @@ class ChatListState extends Equatable {
   ChatListState copyWith({
     ChatListStatus? status,
     List<Chat>? chats,
+    String? error,
+  }) =>
+      ChatListState(
+        status: status ?? this.status,
+        chats: chats ?? this.chats,
+        error: error,
+      );
+
+  @override
+  List<Object?> get props => [status, chats, error];
+}
+
+class ChatListBloc extends Bloc<ChatListEvent, ChatListState> {
+  ChatListBloc(this._repo) : super(const ChatListState()) {
+    on<ChatListLoadRequested>(_onLoad);
+    on<ChatListDeleteRequested>(_onDelete);
+  }
+
+  final ChatRepository _repo;
+
+  Future<void> _onLoad(
+      ChatListLoadRequested event, Emitter<ChatListState> emit) async {
+    emit(state.copyWith(status: ChatListStatus.loading));
+    try {
+      final chats = await _repo.listChats();
+      emit(state.copyWith(status: ChatListStatus.ready, chats: chats));
+    } catch (e) {
+      emit(state.copyWith(status: ChatListStatus.error, error: e.toString()));
+    }
+  }
+
+  Future<void> _onDelete(
+      ChatListDeleteRequested event, Emitter<ChatListState> emit) async {
+    await _repo.deleteChat(event.chatId);
+    final updated = state.chats.where((c) => c.id != event.chatId).toList();
+    emit(state.copyWith(chats: updated));
+  }
+}
