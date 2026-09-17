@@ -38,3 +38,42 @@ class _ChatListScreenState extends State<ChatListScreen> {
                 color: Theme.of(context).scaffoldBackgroundColor,
                 child: const ImportScreen(standalone: true),
               ),
+            ),
+          ),
+        );
+      },
+    ).whenComplete(() {
+      context.read<ChatListBloc>().add(const ChatListLoadRequested());
+      context.read<ImportBloc>().add(const ImportReset());
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Chats'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.search),
+            onPressed: () => context.push('/search'),
+          ),
+        ],
+      ),
+      body: BlocListener<ImportBloc, ImportState>(
+        listenWhen: (prev, curr) =>
+            prev.chatsImported != curr.chatsImported && curr.chatsImported > 0,
+        listener: (context, _) {
+          context.read<ChatListBloc>().add(const ChatListLoadRequested());
+        },
+        child: BlocBuilder<ChatListBloc, ChatListState>(
+          builder: (context, state) {
+            if (state.status == ChatListStatus.loading && state.chats.isEmpty) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (state.chats.isEmpty) {
+              return _empty();
+            }
+            return ListView.separated(
+              itemCount: state.chats.length,
+              separatorBuilder: (_, __) => Padding(
