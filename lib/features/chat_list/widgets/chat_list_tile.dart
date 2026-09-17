@@ -49,3 +49,53 @@ class ChatListTile extends StatelessWidget {
                             ),
                           ),
                         ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          chat.lastMessagePreview ?? '',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TelegramTextStyles.chatListPreview.copyWith(
+                            color: TelegramColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      _badge(chat.messageCount),
+                    ],
+                  ),
+                ],
+              ),
+            )
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _badge(int count) {
+    if (count <= 0) return const SizedBox.shrink();
+    final formatted = _formatCount(count);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: TelegramColors.textSecondary.withValues(alpha: 0.4),
+        borderRadius: BorderRadius.circular(11),
+      ),
+      child: Text(
+        formatted,
+        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w500),
+      ),
+    );
+  }
+
+  String _formatCount(int n) {
+    if (n < 1000) return n.toString();
+    if (n < 1000000) return '${(n / 1000).toStringAsFixed(1)}K';
+    return '${(n / 1000000).toStringAsFixed(1)}M';
+  }
+}
