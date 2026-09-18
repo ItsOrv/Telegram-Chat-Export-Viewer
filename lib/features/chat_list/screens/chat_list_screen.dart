@@ -77,3 +77,43 @@ class _ChatListScreenState extends State<ChatListScreen> {
             return ListView.separated(
               itemCount: state.chats.length,
               separatorBuilder: (_, __) => Padding(
+                padding: const EdgeInsets.only(left: 78),
+                child: Container(height: 0.5, color: TelegramColors.divider),
+              ),
+              itemBuilder: (context, i) {
+                final chat = state.chats[i];
+                return Dismissible(
+                  key: ValueKey(chat.id),
+                  direction: DismissDirection.endToStart,
+                  background: Container(
+                    color: Colors.red,
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.only(right: 24),
+                    child: const Icon(Icons.delete, color: Colors.white),
+                  ),
+                  confirmDismiss: (_) async => _confirmDelete(context, chat.name),
+                  onDismissed: (_) => context
+                      .read<ChatListBloc>()
+                      .add(ChatListDeleteRequested(chat.id)),
+                  child: ChatListTile(
+                    chat: chat,
+                    onTap: () => context.push('/chat/${chat.id}'),
+                  ),
+                );
+              },
+            );
+          },
+        ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: TelegramColors.appBar,
+        onPressed: _openImportSheet,
+        child: const Icon(Icons.add, color: Colors.white),
+      ),
+    );
+  }
+
+  Future<bool> _confirmDelete(BuildContext context, String name) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
