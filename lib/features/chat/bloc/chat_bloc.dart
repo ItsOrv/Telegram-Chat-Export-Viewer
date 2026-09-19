@@ -76,3 +76,42 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
   Future<void> _onOpened(ChatOpened event, Emitter<ChatState> emit) async {
     emit(state.copyWith(status: ChatStatus.loading, messages: const []));
     try {
+      final chat = await _repo.chatById(event.chatId);
+      if (chat == null) {
+        emit(state.copyWith(status: ChatStatus.error, error: 'Chat not found'));
+        return;
+      }
+      final messages = await _repo.loadPage(
+        chatId: event.chatId,
+        limit: _pageSize,
+      );
+      _topRowId = messages.isNotEmpty ? messages.first.id : null;
+      emit(state.copyWith(
+        status: ChatStatus.ready,
+        chat: chat,
+        messages: messages,
+        reachedTop: messages.length < _pageSize,
+      ));
+    } catch (e) {
+      emit(state.copyWith(status: ChatStatus.error, error: e.toString()));
+    }
+  }
+
+  Future<void> _onLoadMore(
+      ChatLoadMoreOlder event, Emitter<ChatState> emit) async {
+    if (state.loadingOlder || state.reachedTop || state.chat == null) return;
+    emit(state.copyWith(loadingOlder: true));
+    final older = await _repo.loadPage(
+      chatId: state.chat!.id,
+      limit: _pageSize,
+      beforeRowId: _topRowId,
+    );
+    final combined = [...older.reversed, ...state.messages];
+    if (older.isNotEmpty) _topRowId = older.last.id;
+    emit(state.copyWith(
+      messages: combined,
+      loadingOlder: false,
+      reachedTop: older.length < _pageSize,
+    ));
+  }
+}
