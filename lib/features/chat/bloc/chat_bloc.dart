@@ -37,3 +37,42 @@ class ChatState extends Equatable {
     this.chat,
     this.messages = const [],
     this.loadingOlder = false,
+    this.reachedTop = false,
+    this.error,
+  });
+
+  ChatState copyWith({
+    ChatStatus? status,
+    Chat? chat,
+    List<Message>? messages,
+    bool? loadingOlder,
+    bool? reachedTop,
+    String? error,
+  }) =>
+      ChatState(
+        status: status ?? this.status,
+        chat: chat ?? this.chat,
+        messages: messages ?? this.messages,
+        loadingOlder: loadingOlder ?? this.loadingOlder,
+        reachedTop: reachedTop ?? this.reachedTop,
+        error: error,
+      );
+
+  @override
+  List<Object?> get props =>
+      [status, chat, messages, loadingOlder, reachedTop, error];
+}
+
+class ChatBloc extends Bloc<ChatEvent, ChatState> {
+  ChatBloc(this._repo) : super(const ChatState()) {
+    on<ChatOpened>(_onOpened);
+    on<ChatLoadMoreOlder>(_onLoadMore);
+  }
+
+  final ChatRepository _repo;
+  static const _pageSize = 80;
+  int? _topRowId;
+
+  Future<void> _onOpened(ChatOpened event, Emitter<ChatState> emit) async {
+    emit(state.copyWith(status: ChatStatus.loading, messages: const []));
+    try {
