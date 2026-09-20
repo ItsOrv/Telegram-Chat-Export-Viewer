@@ -42,3 +42,47 @@ class TextMessageWidget extends StatelessWidget {
       case EntityType.spoiler:
         return TextSpan(text: e.text, style: base.copyWith(backgroundColor: _textColor.withValues(alpha: 0.5), color: Colors.transparent));
       case EntityType.link:
+      case EntityType.textLink:
+        final href = e.href ?? e.text;
+        return TextSpan(
+          text: e.text,
+          style: base.copyWith(color: _linkColor),
+          recognizer: TapGestureRecognizer()
+            ..onTap = () async {
+              final uri = Uri.tryParse(href);
+              if (uri == null) return;
+              if (await canLaunchUrl(uri)) {
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              }
+            },
+        );
+      case EntityType.mention:
+      case EntityType.mentionName:
+      case EntityType.hashtag:
+      case EntityType.cashtag:
+      case EntityType.botCommand:
+      case EntityType.bankCard:
+        return TextSpan(text: e.text, style: base.copyWith(color: _linkColor));
+      case EntityType.email:
+        return TextSpan(
+          text: e.text,
+          style: base.copyWith(color: _linkColor),
+          recognizer: TapGestureRecognizer()
+            ..onTap = () async {
+              final uri = Uri.parse('mailto:${e.text}');
+              if (await canLaunchUrl(uri)) await launchUrl(uri);
+            },
+        );
+      case EntityType.phone:
+        return TextSpan(
+          text: e.text,
+          style: base.copyWith(color: _linkColor),
+          recognizer: TapGestureRecognizer()
+            ..onTap = () async {
+              final uri = Uri.parse('tel:${e.text.replaceAll(RegExp(r"\s"), "")}');
+              if (await canLaunchUrl(uri)) await launchUrl(uri);
+            },
+        );
+      case EntityType.blockquote:
+      case EntityType.customEmoji:
+      case EntityType.plain:
