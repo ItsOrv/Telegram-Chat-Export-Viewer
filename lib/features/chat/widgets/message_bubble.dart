@@ -39,3 +39,43 @@ class MessageBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     if (_isSticker) {
       return Padding(
+        padding: EdgeInsets.only(
+          left: fromSelf ? 60 : 6,
+          right: fromSelf ? 6 : 60,
+          top: 2,
+          bottom: tail ? 6 : 1,
+        ),
+        child: Row(
+          mainAxisAlignment:
+              fromSelf ? MainAxisAlignment.end : MainAxisAlignment.start,
+          children: [_buildMedia(context)],
+        ),
+      );
+    }
+
+    final bg = fromSelf ? TelegramColors.bubbleOut : TelegramColors.bubbleIn;
+    final borderRadius = _bubbleShape();
+
+    return Padding(
+      padding: EdgeInsets.only(
+        left: fromSelf ? 60 : 8,
+        right: fromSelf ? 8 : 60,
+        top: showSender ? 4 : 1,
+        bottom: tail ? 4 : 1,
+      ),
+      child: Row(
+        mainAxisAlignment:
+            fromSelf ? MainAxisAlignment.end : MainAxisAlignment.start,
+        children: [
+          Flexible(
+            child: Container(
+              decoration: BoxDecoration(
+                color: bg,
+                borderRadius: borderRadius,
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x14000000),
+                    blurRadius: 1,
+                    offset: Offset(0, 1),
+                  )
+                ],
