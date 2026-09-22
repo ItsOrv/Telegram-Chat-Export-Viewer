@@ -79,3 +79,43 @@ class MessageBubble extends StatelessWidget {
                     offset: Offset(0, 1),
                   )
                 ],
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: _bubbleContent(),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  BorderRadius _bubbleShape() {
+    const r = Radius.circular(14);
+    const sharp = Radius.circular(4);
+    if (fromSelf) {
+      return BorderRadius.only(
+        topLeft: r,
+        topRight: r,
+        bottomLeft: r,
+        bottomRight: tail ? sharp : r,
+      );
+    }
+    return BorderRadius.only(
+      topLeft: r,
+      topRight: r,
+      bottomLeft: tail ? sharp : r,
+      bottomRight: r,
+    );
+  }
+
+  List<Widget> _bubbleContent() {
+    final widgets = <Widget>[];
+
+    if (showSender && !fromSelf && message.fromName.isNotEmpty && (message.fromId ?? 0) != 0) {
+      widgets.add(Padding(
+        padding: const EdgeInsets.only(bottom: 2),
+        child: Text(
