@@ -119,3 +119,43 @@ class MessageBubble extends StatelessWidget {
       widgets.add(Padding(
         padding: const EdgeInsets.only(bottom: 2),
         child: Text(
+          message.fromName,
+          style: TelegramTextStyles.senderName.copyWith(
+            color: TelegramColors.senderColorFor(message.fromId ?? 0),
+          ),
+        ),
+      ));
+    }
+
+    if (message.isForwarded) {
+      widgets.add(ForwardHeaderWidget(from: message.forwardedFrom ?? ''));
+    }
+
+    if (message.isReply) {
+      widgets.add(ReplyPreviewWidget(
+        senderName: 'In reply to',
+        preview: '#${message.replyToId}',
+        fromSelf: fromSelf,
+      ));
+    }
+
+    final media = message.media;
+    if (media != null) widgets.add(_buildMedia(null));
+    if (message.hasContact) widgets.add(ContactMessageWidget(contact: message.contact!));
+    if (message.hasLocation) widgets.add(LocationMessageWidget(location: message.location!));
+    if (message.hasPoll) widgets.add(PollMessageWidget(poll: message.poll!));
+
+    if (message.entities.isNotEmpty) {
+      widgets.add(Padding(
+        padding: EdgeInsets.only(top: widgets.isNotEmpty ? 4 : 0),
+        child: TextMessageWidget(entities: message.entities, fromSelf: fromSelf),
+      ));
+    }
+
+    widgets.add(_buildFooter());
+    return widgets;
+  }
+
+  Widget _buildMedia(BuildContext? context) {
+    final media = message.media!;
+    switch (media.type) {
