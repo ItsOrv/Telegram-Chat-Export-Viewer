@@ -39,3 +39,19 @@ class PhotoMessageWidget extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _placeholder() {
+    return Container(
+      width: 220,
+      height: 160,
+      decoration: BoxDecoration(
+        color: TelegramColors.textSecondary.withValues(alpha: 0.2),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      alignment: Alignment.center,
+      child: const Icon(Icons.image_not_supported_outlined, color: Colors.white),
+    );
+  }
+}
