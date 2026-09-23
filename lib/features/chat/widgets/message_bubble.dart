@@ -159,3 +159,43 @@ class MessageBubble extends StatelessWidget {
   Widget _buildMedia(BuildContext? context) {
     final media = message.media!;
     switch (media.type) {
+      case MediaType.photo:
+        return PhotoMessageWidget(media: media);
+      case MediaType.video:
+        return VideoMessageWidget(media: media);
+      case MediaType.voice:
+        return VoiceMessageWidget(media: media);
+      case MediaType.audio:
+        return FileMessageWidget(media: media, audio: true);
+      case MediaType.videoMessage:
+        return StickerMessageWidget(media: media);
+      case MediaType.sticker:
+        return StickerMessageWidget(media: media);
+      case MediaType.animation:
+        return VideoMessageWidget(media: media, animated: true);
+      case MediaType.file:
+        return FileMessageWidget(media: media);
+      case MediaType.unknown:
+        return const SizedBox.shrink();
+    }
+  }
+
+  Widget _buildFooter() {
+    final time = DateFormatter.messageTime(message.date);
+    final color = fromSelf ? TelegramColors.timeOut : TelegramColors.timeIn;
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          if (message.editedDate != null) ...[
+            Icon(Icons.edit_outlined, size: 11, color: color),
+            const SizedBox(width: 3),
+          ],
+          Text(time, style: TelegramTextStyles.time.copyWith(color: color)),
+        ],
+      ),
+    );
+  }
+}
