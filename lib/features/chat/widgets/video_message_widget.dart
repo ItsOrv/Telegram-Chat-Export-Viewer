@@ -23,3 +23,43 @@ class VideoMessageWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final path = media.path;
     final thumb = media.thumbnail;
+
+    Widget background;
+    if (thumb != null && File(thumb).existsSync()) {
+      background = Image.file(File(thumb), fit: BoxFit.cover);
+    } else if (path != null && File(path).existsSync() && animated) {
+      background = Container(color: Colors.black);
+    } else {
+      background = Container(color: Colors.black);
+    }
+
+    return GestureDetector(
+      onTap: () {
+        if (path == null) return;
+        context.push('/video?path=${Uri.encodeQueryComponent(path)}');
+      },
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 320),
+          child: AspectRatio(
+            aspectRatio: 1.4,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                background,
+                Container(color: Colors.black26),
+                Center(
+                  child: Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.5),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.play_arrow, color: Colors.white, size: 36),
+                  ),
+                ),
+                Positioned(
+                  left: 8,
+                  top: 8,
