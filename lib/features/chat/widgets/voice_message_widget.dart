@@ -52,3 +52,44 @@ class _VoiceMessageWidgetState extends State<VoiceMessageWidget> {
   }
 
   @override
+  Widget build(BuildContext context) {
+    final total = widget.media.durationSeconds ?? 0;
+    return StreamBuilder<Duration>(
+      stream: _player.positionStream,
+      builder: (context, snap) {
+        final pos = snap.data ?? Duration.zero;
+        final ratio = total == 0 ? 0.0 : (pos.inSeconds / total).clamp(0.0, 1.0);
+        return SizedBox(
+          width: 220,
+          child: Row(
+            children: [
+              GestureDetector(
+                onTap: _toggle,
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: const BoxDecoration(
+                    color: TelegramColors.appBar,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    _player.playing ? Icons.pause : Icons.play_arrow,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CustomPaint(
+                      size: const Size(double.infinity, 24),
+                      painter: _WaveformPainter(progress: ratio),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      total == 0 ? _format(pos) : '${_format(pos)} / ${_format(Duration(seconds: total))}',
+                      style: const TextStyle(fontSize: 11, color: TelegramColors.textSecondary),
+                    )
