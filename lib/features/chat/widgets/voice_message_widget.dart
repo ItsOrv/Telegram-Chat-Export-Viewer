@@ -93,3 +93,43 @@ class _VoiceMessageWidgetState extends State<VoiceMessageWidget> {
                       total == 0 ? _format(pos) : '${_format(pos)} / ${_format(Duration(seconds: total))}',
                       style: const TextStyle(fontSize: 11, color: TelegramColors.textSecondary),
                     )
+                  ],
+                ),
+              )
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _WaveformPainter extends CustomPainter {
+  _WaveformPainter({required this.progress});
+  final double progress;
+  static final _rng = math.Random(7);
+  static final _bars = List.generate(40, (i) => 0.3 + _rng.nextDouble() * 0.7);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final barW = size.width / _bars.length / 1.6;
+    final gap = barW * 0.6;
+    final played = (_bars.length * progress).toInt();
+
+    final paintActive = Paint()..color = TelegramColors.appBar;
+    final paintInactive = Paint()..color = TelegramColors.appBar.withValues(alpha: 0.35);
+
+    for (var i = 0; i < _bars.length; i++) {
+      final h = _bars[i] * size.height;
+      final x = i * (barW + gap);
+      final r = Rect.fromLTWH(x, (size.height - h) / 2, barW, h);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(r, const Radius.circular(2)),
+        i <= played ? paintActive : paintInactive,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _WaveformPainter old) => old.progress != progress;
+}
