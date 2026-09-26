@@ -39,3 +39,11 @@ class ContactMessageWidget extends StatelessWidget {
                       color: TelegramColors.textSecondary,
                     ),
                   )
+              ],
+            ),
+          )
+        ],
+      ),
+    );
+  }
+}
