@@ -31,3 +31,44 @@ class FileMessageWidget extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(maxWidth: 240),
       padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: const BoxDecoration(
+              color: TelegramColors.appBar,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              audio ? Icons.audiotrack : Icons.insert_drive_file_outlined,
+              color: Colors.white,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
+                ),
+                if (subtitle.isNotEmpty)
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: TelegramColors.textSecondary,
+                    ),
+                  )
+              ],
+            ),
+          )
+        ],
+      ),
+    );
