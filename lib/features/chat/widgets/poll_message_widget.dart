@@ -62,3 +62,7 @@ class PollMessageWidget extends StatelessWidget {
             style: const TextStyle(fontSize: 12, color: TelegramColors.textSecondary),
           )
         ],
+      ),
+    );
+  }
+}
