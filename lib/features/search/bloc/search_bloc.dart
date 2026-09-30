@@ -88,3 +88,47 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
               date: r.date,
             ))
         .toList();
+    emit(state.copyWith(hits: hits, searching: false));
+  }
+}
+
+extension _Debounce<T> on Stream<T> {
+  Stream<T> debounce(Duration duration) {
+    Timer? timer;
+    final controller = StreamController<T>();
+    T? last;
+    listen(
+      (value) {
+        last = value;
+        timer?.cancel();
+        timer = Timer(duration, () {
+          if (last != null) controller.add(last as T);
+        });
+      },
+      onDone: () {
+        timer?.cancel();
+        controller.close();
+      },
+    );
+    return controller.stream;
+  }
+
+  Stream<R> switchMap<R>(Stream<R> Function(T) mapper) {
+    final controller = StreamController<R>();
+    StreamSubscription<R>? inner;
+    listen(
+      (value) {
+        inner?.cancel();
+        inner = mapper(value).listen(
+          controller.add,
+          onError: controller.addError,
+        );
+      },
+      onDone: () async {
+        await inner?.cancel();
+        await controller.close();
+      },
+    );
+    return controller.stream;
+  }
+}
