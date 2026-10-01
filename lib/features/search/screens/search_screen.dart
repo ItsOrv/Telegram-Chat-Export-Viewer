@@ -81,3 +81,44 @@ class _SearchScreenState extends State<SearchScreen> {
               final h = state.hits[i];
               return ListTile(
                 title: Text(h.fromName.isEmpty ? 'You' : h.fromName,
+                    style: const TextStyle(fontWeight: FontWeight.w600)),
+                subtitle: _highlight(h.preview, state.query),
+                trailing: Text(
+                  DateFormatter.chatListTime(h.date),
+                  style: const TextStyle(fontSize: 12, color: TelegramColors.textSecondary),
+                ),
+                onTap: () => context.go('/chat/${h.chatId}'),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _highlight(String text, String query) {
+    if (query.isEmpty) return Text(text, maxLines: 2, overflow: TextOverflow.ellipsis);
+    final lower = text.toLowerCase();
+    final q = query.toLowerCase();
+    final idx = lower.indexOf(q);
+    if (idx < 0) return Text(text, maxLines: 2, overflow: TextOverflow.ellipsis);
+    return RichText(
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      text: TextSpan(
+        style: const TextStyle(color: TelegramColors.textPrimary, fontSize: 14),
+        children: [
+          TextSpan(text: text.substring(0, idx)),
+          TextSpan(
+            text: text.substring(idx, idx + query.length),
+            style: const TextStyle(
+              backgroundColor: Color(0xFFFFEB3B),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          TextSpan(text: text.substring(idx + query.length)),
+        ],
+      ),
+    );
+  }
+}
