@@ -36,3 +36,16 @@ class _TeReaderAppState extends State<TeReaderApp> {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
+        BlocProvider(create: (_) => ChatListBloc(_repo)),
+        BlocProvider(create: (_) => ImportBloc(_repo)),
+      ],
+      child: MaterialApp.router(
+        title: 'TE Reader',
+        debugShowCheckedModeBanner: false,
+        theme: TelegramTheme.light(),
+        darkTheme: TelegramTheme.dark(),
+        routerConfig: buildRouter(_repo),
+      ),
+    );
+  }
+}

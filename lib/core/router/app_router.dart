@@ -1,0 +1,25 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../data/repositories/chat_repository.dart';
+import '../../features/chat/bloc/chat_bloc.dart';
+import '../../features/chat/screens/chat_screen.dart';
+import '../../features/chat_list/screens/chat_list_screen.dart';
+import '../../features/media_viewer/screens/photo_viewer_screen.dart';
+import '../../features/media_viewer/screens/video_player_screen.dart';
+import '../../features/search/bloc/search_bloc.dart';
+import '../../features/search/screens/search_screen.dart';
+
+GoRouter buildRouter(ChatRepository repo) {
+  return GoRouter(
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, state) => const ChatListScreen(),
+      ),
+      GoRoute(
+        path: '/chat/:id',
+        builder: (context, state) {
+          final id = int.parse(state.pathParameters['id']!);
+          return BlocProvider(
