@@ -23,3 +23,32 @@ GoRouter buildRouter(ChatRepository repo) {
         builder: (context, state) {
           final id = int.parse(state.pathParameters['id']!);
           return BlocProvider(
+            create: (_) => ChatBloc(repo)..add(ChatOpened(id)),
+            child: const ChatScreen(),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/search',
+        builder: (context, state) => BlocProvider(
+          create: (_) => SearchBloc(repo),
+          child: const SearchScreen(),
+        ),
+      ),
+      GoRoute(
+        path: '/photo',
+        builder: (context, state) {
+          final path = state.uri.queryParameters['path'] ?? '';
+          return PhotoViewerScreen(path: path);
+        },
+      ),
+      GoRoute(
+        path: '/video',
+        builder: (context, state) {
+          final path = state.uri.queryParameters['path'] ?? '';
+          return VideoPlayerScreen(path: path);
+        },
+      ),
+    ],
+  );
+}
