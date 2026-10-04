@@ -77,3 +77,43 @@ class _ChatScreenState extends State<ChatScreen> {
       itemCount: items.length + (state.loadingOlder ? 1 : 0),
       itemBuilder: (context, idx) {
         if (idx == items.length) {
+          return const Padding(
+            padding: EdgeInsets.all(12),
+            child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+          );
+        }
+        return items[idx];
+      },
+    );
+  }
+
+  List<Widget> _buildItems(List<Message> messages) {
+    final widgets = <Widget>[];
+
+    for (var i = 0; i < messages.length; i++) {
+      final m = messages[i];
+      final prev = i > 0 ? messages[i - 1] : null;
+      final next = i < messages.length - 1 ? messages[i + 1] : null;
+
+      if (m.isService) {
+        widgets.add(ServiceMessageWidget(message: m));
+      } else {
+        final fromSelf = _isSelf(m);
+        final sameAsNext =
+            next != null && !next.isService && next.fromId == m.fromId;
+        final sameAsPrev =
+            prev != null && !prev.isService && prev.fromId == m.fromId;
+        widgets.add(MessageBubble(
+          message: m,
+          fromSelf: fromSelf,
+          showSender: !sameAsPrev,
+          tail: !sameAsNext,
+        ));
+      }
+
+      if (next != null && !DateFormatter.sameDay(m.date, next.date)) {
+        widgets.add(DateSeparatorWidget(date: next.date));
+      }
+    }
+
+    if (messages.isNotEmpty) {
