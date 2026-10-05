@@ -117,3 +117,14 @@ class _ChatScreenState extends State<ChatScreen> {
     }
 
     if (messages.isNotEmpty) {
+      widgets.add(DateSeparatorWidget(date: messages.first.date));
+    }
+
+    return widgets.reversed.toList();
+  }
+
+  bool _isSelf(Message m) {
+    return m.fromName.isEmpty;
+  }
+}
+
