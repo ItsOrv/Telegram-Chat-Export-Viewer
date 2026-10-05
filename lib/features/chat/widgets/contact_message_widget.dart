@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/telegram_colors.dart';
-import '../../../core/utils/telegram_avatar_colors.dart';
 import '../../../data/models/contact_info.dart';
 import '../../../shared/widgets/telegram_avatar.dart';
 
