@@ -53,3 +53,23 @@ class ServiceMessageWidget extends StatelessWidget {
         return message.plainText.isNotEmpty
             ? message.plainText
             : 'Service message';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          decoration: BoxDecoration(
+            color: TelegramColors.serviceMessage,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text(_label(), style: TelegramTextStyles.serviceMessage),
+        ),
+      ),
+    );
+  }
+}
