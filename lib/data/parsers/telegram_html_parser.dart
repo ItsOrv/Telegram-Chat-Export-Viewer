@@ -40,3 +40,44 @@ class TelegramHtmlParser {
           lastReal = m;
           prev = m;
         }
+      }
+    }
+
+    final preview = lastReal == null ? null : _preview(lastReal);
+
+    return ParsedExport(
+      chat: Chat(
+        id: chatId ?? exportRoot.hashCode,
+        name: chatName ?? 'Imported chat',
+        type: chatType,
+        exportRoot: exportRoot,
+        messageCount: messages.length,
+        lastMessageDate: lastReal?.date,
+        lastMessagePreview: preview,
+      ),
+      messages: messages,
+    );
+  }
+
+  Future<List<File>> _listMessageFiles(String root) async {
+    final dir = Directory(root);
+    if (!dir.existsSync()) return const [];
+    final result = <File>[];
+    await for (final ent in dir.list(followLinks: false)) {
+      if (ent is File) {
+        final name = p.basename(ent.path);
+        if (name.startsWith('messages') && name.endsWith('.html')) {
+          result.add(ent);
+        }
+      }
+    }
+    return result;
+  }
+
+  String? _extractChatName(dom.Document doc) {
+    final el = doc.querySelector('.page_header .text.bold') ??
+        doc.querySelector('.text.bold');
+    return el?.text.trim();
+  }
+
+  ChatType _extractChatType(dom.Document doc) {
