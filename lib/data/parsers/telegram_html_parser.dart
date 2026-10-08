@@ -123,3 +123,44 @@ class TelegramHtmlParser {
       kind: isService ? MessageKind.service : MessageKind.message,
       date: date,
       fromName: fromName,
+      entities: entities,
+      replyToId: replyId,
+      forwardedFrom: forwarded,
+      media: media,
+      contact: contact,
+      location: location,
+      poll: poll,
+      action: action,
+    );
+  }
+
+  List<TextEntity> _parseBodyText(dom.Element body) {
+    final text = body.querySelector('.text');
+    if (text == null) return const [];
+    final entities = <TextEntity>[];
+    _walk(text, entities, EntityType.plain);
+    return entities;
+  }
+
+  void _walk(dom.Node node, List<TextEntity> entities, EntityType inherit) {
+    for (final child in node.nodes) {
+      if (child is dom.Text) {
+        final t = child.text;
+        if (t.isEmpty) continue;
+        entities.add(TextEntity(type: inherit, text: t));
+      } else if (child is dom.Element) {
+        final type = _mapTag(child, inherit);
+        if (child.localName == 'a') {
+          final href = child.attributes['href'];
+          entities.add(TextEntity(
+            type: EntityType.textLink,
+            text: child.text,
+            href: href,
+          ));
+        } else if (child.localName == 'br') {
+          entities.add(const TextEntity(type: EntityType.plain, text: '\n'));
+        } else {
+          _walk(child, entities, type);
+        }
+      }
+    }
