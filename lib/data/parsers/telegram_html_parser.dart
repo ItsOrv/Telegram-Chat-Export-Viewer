@@ -164,3 +164,45 @@ class TelegramHtmlParser {
         }
       }
     }
+  }
+
+  EntityType _mapTag(dom.Element el, EntityType inherit) {
+    switch (el.localName) {
+      case 'b':
+      case 'strong':
+        return EntityType.bold;
+      case 'i':
+      case 'em':
+        return EntityType.italic;
+      case 'u':
+        return EntityType.underline;
+      case 's':
+      case 'del':
+        return EntityType.strikethrough;
+      case 'code':
+        return EntityType.code;
+      case 'pre':
+        return EntityType.pre;
+      case 'blockquote':
+        return EntityType.blockquote;
+      default:
+        return inherit;
+    }
+  }
+
+  int? _extractReplyId(dom.Element el) {
+    final reply = el.querySelector('.reply_to a');
+    final href = reply?.attributes['href'];
+    if (href == null) return null;
+    final m = RegExp(r'message(\d+)').firstMatch(href);
+    return m == null ? null : int.tryParse(m.group(1)!);
+  }
+
+  MediaAttachment? _parseMedia(dom.Element el) {
+    final media = el.querySelector('.media_wrap');
+    if (media == null) return null;
+
+    final photo = media.querySelector('.photo_wrap');
+    if (photo != null) {
+      final img = photo.querySelector('img');
+      final href = photo.attributes['href'] ?? img?.attributes['src'];
