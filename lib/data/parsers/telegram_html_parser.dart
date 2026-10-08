@@ -81,3 +81,45 @@ class TelegramHtmlParser {
   }
 
   ChatType _extractChatType(dom.Document doc) {
+    final body = doc.body?.text.toLowerCase() ?? '';
+    if (body.contains('channel')) return ChatType.privateChannel;
+    if (body.contains('supergroup')) return ChatType.privateSupergroup;
+    if (body.contains('group')) return ChatType.privateGroup;
+    return ChatType.personal;
+  }
+
+  int? _extractChatId(dom.Document doc) {
+    final attr = doc.querySelector('[data-peer-id]')?.attributes['data-peer-id'];
+    return attr == null ? null : int.tryParse(attr);
+  }
+
+  Message? _parseMessage(dom.Element el, Message? prev) {
+    final id = int.tryParse(el.id.replaceFirst('message', '')) ?? 0;
+    final isService = el.classes.contains('service');
+
+    final dateEl = el.querySelector('.date');
+    final date = _parseDate(dateEl) ?? DateTime.fromMillisecondsSinceEpoch(0);
+
+    final fromName = el.querySelector('.from_name')?.text.trim() ??
+        (el.classes.contains('joined') && prev != null ? prev.fromName : '');
+
+    final replyId = _extractReplyId(el);
+    final forwarded = el.querySelector('.forwarded .from_name')?.text.trim();
+
+    final body = el.querySelector('.body');
+    final entities = body == null ? <TextEntity>[] : _parseBodyText(body);
+
+    final media = _parseMedia(el);
+    final contact = _parseContact(el);
+    final location = _parseLocation(el);
+    final poll = _parsePoll(el);
+    ServiceAction? action;
+    if (isService) {
+      action = _serviceAction(el.text);
+    }
+
+    return Message(
+      id: id,
+      kind: isService ? MessageKind.service : MessageKind.message,
+      date: date,
+      fromName: fromName,
