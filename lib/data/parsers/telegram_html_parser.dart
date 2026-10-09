@@ -289,3 +289,44 @@ class TelegramHtmlParser {
       longitude: double.parse(m.group(2)!),
       title: loc.querySelector('.title')?.text.trim(),
     );
+  }
+
+  PollInfo? _parsePoll(dom.Element el) {
+    final poll = el.querySelector('.media_poll');
+    if (poll == null) return null;
+    final question = poll.querySelector('.question')?.text.trim() ?? '';
+    final answers = <PollAnswer>[];
+    for (final a in poll.querySelectorAll('.answer')) {
+      answers.add(PollAnswer(
+        text: a.querySelector('.text')?.text.trim() ?? '',
+        voters: int.tryParse(a.querySelector('.percent')?.text.replaceAll('%', '').trim() ?? '0') ?? 0,
+      ));
+    }
+    return PollInfo(question: question, answers: answers, totalVoters: 0);
+  }
+
+  ServiceAction _serviceAction(String text) {
+    final t = text.toLowerCase();
+    if (t.contains('pinned')) return ServiceAction.pinMessage;
+    if (t.contains('joined')) return ServiceAction.joinedByLink;
+    if (t.contains('added')) return ServiceAction.inviteMembers;
+    if (t.contains('removed')) return ServiceAction.removeMembers;
+    if (t.contains('group photo')) return ServiceAction.editChatPhoto;
+    if (t.contains('group title') || t.contains('chat title')) {
+      return ServiceAction.editChatTitle;
+    }
+    return ServiceAction.unknown;
+  }
+
+  DateTime? _parseDate(dom.Element? dateEl) {
+    if (dateEl == null) return null;
+    final title = dateEl.attributes['title'];
+    if (title != null) {
+      try {
+        return _parseLocalDate(title);
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  DateTime _parseLocalDate(String s) {
