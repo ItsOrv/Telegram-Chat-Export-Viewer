@@ -247,3 +247,45 @@ class TelegramHtmlParser {
       return MediaAttachment(
         type: MediaType.animation,
         path: _resolve(anim.attributes['href']),
+      );
+    }
+
+    final file = media.querySelector('.media_file');
+    if (file != null) {
+      final href = file.attributes['href'] ??
+          file.querySelector('a')?.attributes['href'];
+      final title = file.querySelector('.title')?.text.trim();
+      return MediaAttachment(
+        type: MediaType.file,
+        path: _resolve(href),
+        fileName: title,
+      );
+    }
+
+    return null;
+  }
+
+  ContactInfo? _parseContact(dom.Element el) {
+    final c = el.querySelector('.contact_wrap');
+    if (c == null) return null;
+    final name = c.querySelector('.title')?.text.trim() ?? '';
+    final phone = c.querySelector('.details')?.text.trim();
+    final parts = name.split(' ');
+    return ContactInfo(
+      firstName: parts.first,
+      lastName: parts.length > 1 ? parts.sublist(1).join(' ') : null,
+      phoneNumber: phone,
+    );
+  }
+
+  LocationInfo? _parseLocation(dom.Element el) {
+    final loc = el.querySelector('.media_geo');
+    if (loc == null) return null;
+    final href = loc.querySelector('a')?.attributes['href'] ?? '';
+    final m = RegExp(r'q=(-?[\d.]+),(-?[\d.]+)').firstMatch(href);
+    if (m == null) return null;
+    return LocationInfo(
+      latitude: double.parse(m.group(1)!),
+      longitude: double.parse(m.group(2)!),
+      title: loc.querySelector('.title')?.text.trim(),
+    );
