@@ -206,3 +206,44 @@ class TelegramHtmlParser {
     if (photo != null) {
       final img = photo.querySelector('img');
       final href = photo.attributes['href'] ?? img?.attributes['src'];
+      return MediaAttachment(
+        type: MediaType.photo,
+        path: _resolve(href),
+        thumbnail: _resolve(img?.attributes['src']),
+      );
+    }
+
+    final video = media.querySelector('.video_file_wrap');
+    if (video != null) {
+      final href = video.attributes['href'];
+      final thumb = video.querySelector('img')?.attributes['src'];
+      return MediaAttachment(
+        type: MediaType.video,
+        path: _resolve(href),
+        thumbnail: _resolve(thumb),
+      );
+    }
+
+    final voice = media.querySelector('.voice_message_wrap');
+    if (voice != null) {
+      return MediaAttachment(
+        type: MediaType.voice,
+        path: _resolve(voice.attributes['href']),
+      );
+    }
+
+    final sticker = media.querySelector('.sticker_wrap');
+    if (sticker != null) {
+      final img = sticker.querySelector('img');
+      return MediaAttachment(
+        type: MediaType.sticker,
+        path: _resolve(img?.attributes['src']),
+        sticker: true,
+      );
+    }
+
+    final anim = media.querySelector('.animated_wrap');
+    if (anim != null) {
+      return MediaAttachment(
+        type: MediaType.animation,
+        path: _resolve(anim.attributes['href']),
