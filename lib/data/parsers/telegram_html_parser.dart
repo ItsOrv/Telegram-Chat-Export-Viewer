@@ -330,3 +330,44 @@ class TelegramHtmlParser {
   }
 
   DateTime _parseLocalDate(String s) {
+    final m = RegExp(r'(\d{2})\.(\d{2})\.(\d{4})\s+(\d{2}):(\d{2}):(\d{2})').firstMatch(s);
+    if (m == null) throw FormatException('bad date: $s');
+    return DateTime(
+      int.parse(m.group(3)!),
+      int.parse(m.group(2)!),
+      int.parse(m.group(1)!),
+      int.parse(m.group(4)!),
+      int.parse(m.group(5)!),
+      int.parse(m.group(6)!),
+    );
+  }
+
+  String? _resolve(String? rel) {
+    if (rel == null || rel.isEmpty) return null;
+    if (rel.startsWith('http')) return null;
+    if (p.isAbsolute(rel)) return rel;
+    return p.normalize(p.join(exportRoot, rel));
+  }
+
+  String _preview(Message m) {
+    if (m.media != null) {
+      switch (m.media!.type) {
+        case MediaType.photo:
+          return m.plainText.isNotEmpty ? m.plainText : 'Photo';
+        case MediaType.video:
+          return 'Video';
+        case MediaType.voice:
+          return 'Voice message';
+        case MediaType.sticker:
+          return 'Sticker';
+        case MediaType.animation:
+          return 'GIF';
+        case MediaType.file:
+          return m.media!.fileName ?? 'File';
+        default:
+          return m.plainText;
+      }
+    }
+    return m.plainText;
+  }
+}
