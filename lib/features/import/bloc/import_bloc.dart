@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:path/path.dart' as p;
 
 import '../../../data/models/chat.dart';
+import '../../../data/parsers/telegram_html_parser.dart';
 import '../../../data/parsers/telegram_json_parser.dart';
 import '../../../data/repositories/chat_repository.dart';
 
@@ -80,10 +81,14 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
 
     try {
       final jsonFiles = await _findResultJsonFiles(event.path);
-      if (jsonFiles.isEmpty) {
+      final htmlFolders = jsonFiles.isEmpty
+          ? await _findHtmlExportFolders(event.path)
+          : <Directory>[];
+
+      if (jsonFiles.isEmpty && htmlFolders.isEmpty) {
         emit(state.copyWith(
           inProgress: false,
-          error: 'No result.json found in the selected folder',
+          error: 'No Telegram export found (looked for result.json or messages.html)',
           statusText: null,
         ));
         return;
@@ -91,6 +96,7 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
 
       final imported = <int>[];
       var count = 0;
+
       for (final f in jsonFiles) {
         emit(state.copyWith(
           inProgress: true,
@@ -99,6 +105,25 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
         final root = f.parent.path;
         final parser = TelegramJsonParser(exportRoot: root);
         final result = await parser.parseFile(f.path);
+        await _repo.upsertChat(result.chat);
+        emit(state.copyWith(
+          inProgress: true,
+          statusText:
+              'Saving ${result.messages.length} messages for ${result.chat.name}...',
+        ));
+        await _repo.insertMessages(result.chat.id, result.messages);
+        imported.add(result.chat.id);
+        count++;
+      }
+
+      for (final dir in htmlFolders) {
+        emit(state.copyWith(
+          inProgress: true,
+          statusText: 'Parsing HTML ${p.basename(dir.path)}...',
+        ));
+        final parser = TelegramHtmlParser(exportRoot: dir.path);
+        final result = await parser.parseFolder();
+        if (result.messages.isEmpty) continue;
         await _repo.upsertChat(result.chat);
         emit(state.copyWith(
           inProgress: true,
@@ -142,6 +167,22 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
       }
     }
     return results;
+  }
+
+  Future<List<Directory>> _findHtmlExportFolders(String root) async {
+    final folders = <Directory>{};
+    final dir = Directory(root);
+    if (!dir.existsSync()) return const [];
+
+    await for (final ent in dir.list(recursive: true, followLinks: false)) {
+      if (ent is File) {
+        final name = p.basename(ent.path).toLowerCase();
+        if (name.startsWith('messages') && name.endsWith('.html')) {
+          folders.add(ent.parent);
+        }
+      }
+    }
+    return folders.toList();
   }
 }
 
