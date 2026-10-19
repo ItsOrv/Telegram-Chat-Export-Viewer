@@ -106,13 +106,38 @@ class _ChatListScreenState extends State<ChatListScreen> {
               );
             }
             if (state.chats.isEmpty) {
-              return _empty();
+              return TelegramEmptyState(
+                title: 'No chats yet',
+                subtitle:
+                    'Tap the + button to import your first Telegram export.',
+                icon: Icons.forum_rounded,
+                action: FilledButton.icon(
+                  onPressed: _openImportSheet,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: TelegramColors.accentOf(brightness),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 22, vertical: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                  ),
+                  icon: const Icon(Icons.add_rounded, size: 20),
+                  label: const Text('Import a chat',
+                      style: TextStyle(
+                          fontWeight: FontWeight.w600, fontSize: 15)),
+                ),
+              );
             }
             return ListView.separated(
+              physics: const ClampingScrollPhysics(),
               itemCount: state.chats.length,
-              separatorBuilder: (_, __) => Padding(
-                padding: const EdgeInsets.only(left: 78),
-                child: Container(height: 0.5, color: TelegramColors.divider),
+              separatorBuilder: (_, _) => Padding(
+                padding: const EdgeInsets.only(left: 80),
+                child: Container(
+                  height: 0.5,
+                  color: TelegramColors.dividerOf(brightness),
+                ),
               ),
               itemBuilder: (context, i) {
                 final chat = state.chats[i];
@@ -120,10 +145,11 @@ class _ChatListScreenState extends State<ChatListScreen> {
                   key: ValueKey(chat.id),
                   direction: DismissDirection.endToStart,
                   background: Container(
-                    color: Colors.red,
+                    color: Colors.red.shade400,
                     alignment: Alignment.centerRight,
                     padding: const EdgeInsets.only(right: 24),
-                    child: const Icon(Icons.delete, color: Colors.white),
+                    child: const Icon(Icons.delete_outline_rounded,
+                        color: Colors.white, size: 28),
                   ),
                   confirmDismiss: (_) async => _confirmDelete(context, chat.name),
                   onDismissed: (_) => context
@@ -139,10 +165,14 @@ class _ChatListScreenState extends State<ChatListScreen> {
           },
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: TelegramColors.appBar,
-        onPressed: _openImportSheet,
-        child: const Icon(Icons.add, color: Colors.white),
+      floatingActionButton: BlocBuilder<ChatListBloc, ChatListState>(
+        builder: (context, state) {
+          if (state.chats.isEmpty) return const SizedBox.shrink();
+          return FloatingActionButton(
+            onPressed: _openImportSheet,
+            tooltip: 'Import chat',
+            child: const Icon(Icons.add_rounded, size: 28),
+          );
       ),
     );
   }
