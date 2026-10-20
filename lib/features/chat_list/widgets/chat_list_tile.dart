@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/telegram_colors.dart';
-import '../../../core/theme/telegram_text_styles.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../data/models/chat.dart';
 import '../../../shared/widgets/telegram_avatar.dart';
@@ -14,50 +13,50 @@ class ChatListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    final secondary = TelegramColors.textSecondaryOf(brightness);
     final last = chat.lastMessageDate;
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            TelegramAvatar(name: chat.name, id: chat.id, size: 54),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          chat.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TelegramTextStyles.chatListTitle,
-                        ),
-                      ),
-                      if (last != null)
-                        Padding(
-                          padding: const EdgeInsets.only(left: 8),
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              TelegramAvatar(name: chat.name, id: chat.id, size: 56),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
                           child: Text(
-                            DateFormatter.chatListTime(last),
-                            style: TelegramTextStyles.chatListTime.copyWith(
-                              color: TelegramColors.textSecondary,
+                            chat.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: TelegramColors.textPrimaryOf(brightness),
                             ),
                           ),
                         ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          chat.lastMessagePreview ?? '',
-                          maxLines: 1,
+                        if (last != null)
+                          Padding(
+                            padding: const EdgeInsets.only(left: 8),
+                            child: Text(
+                              DateFormatter.chatListTime(last),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: secondary,
+                              ),
                           overflow: TextOverflow.ellipsis,
                           style: TelegramTextStyles.chatListPreview.copyWith(
                             color: TelegramColors.textSecondary,
