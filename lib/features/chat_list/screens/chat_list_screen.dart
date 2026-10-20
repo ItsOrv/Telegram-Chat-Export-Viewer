@@ -173,6 +173,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
             tooltip: 'Import chat',
             child: const Icon(Icons.add_rounded, size: 28),
           );
+        },
       ),
     );
   }
@@ -181,42 +182,27 @@ class _ChatListScreenState extends State<ChatListScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Delete $name?'),
-        content: const Text('All imported messages for this chat will be removed.'),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        title: Text('Delete $name?',
+            style:
+                const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+        content: const Text(
+          'All imported messages and media references for this chat will be removed from the app.',
+          style: TextStyle(fontSize: 14),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('CANCEL'),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            child: const Text('DELETE',
+                style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600)),
           ),
         ],
       ),
     );
     return ok ?? false;
-  }
-
-  Widget _empty() {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 40),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: const [
-            Icon(Icons.chat_bubble_outline, size: 64, color: TelegramColors.textSecondary),
-            SizedBox(height: 16),
-            Text(
-              'No chats yet',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-            ),
-            SizedBox(height: 8),
-            Text(
-              'Tap the + button to import your first Telegram export.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: TelegramColors.textSecondary),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }
