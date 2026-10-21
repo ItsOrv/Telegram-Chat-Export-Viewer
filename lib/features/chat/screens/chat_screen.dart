@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/theme/telegram_colors.dart';
 import '../../../core/utils/date_formatter.dart';
+import '../../../data/models/chat.dart';
 import '../../../data/models/message.dart';
 import '../bloc/chat_bloc.dart';
 import '../widgets/chat_app_bar.dart';
@@ -33,53 +34,90 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   void _onScroll() {
+    if (!_scrollController.hasClients) return;
     if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 300) {
+        _scrollController.position.maxScrollExtent - 400) {
       context.read<ChatBloc>().add(const ChatLoadMoreOlder());
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
     return BlocBuilder<ChatBloc, ChatState>(
       builder: (context, state) {
         return Scaffold(
-          backgroundColor: TelegramColors.chatBackground,
+          backgroundColor: TelegramColors.chatBackgroundOf(brightness),
           appBar: state.chat == null
-              ? AppBar(
-                  leading: const BackButton(),
-                  title: const Text('Chat'),
-                )
+              ? AppBar(title: const Text('Chat'))
               : ChatAppBar(chat: state.chat!),
-          body: _buildBody(state),
+          body: SafeArea(top: false, child: _buildBody(state, brightness)),
         );
       },
     );
   }
 
-  Widget _buildBody(ChatState state) {
+  bool _isSelf(Message m, Chat chat) {
+    if (chat.type == ChatType.personal || chat.type == ChatType.bot) {
+      final fromId = m.fromId;
+      if (fromId == null) return false;
+      return fromId != chat.id;
+    }
+    return false;
+  }
+
+  Widget _buildBody(ChatState state, Brightness brightness) {
     if (state.status == ChatStatus.loading && state.messages.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
+      return Center(
+        child: CircularProgressIndicator(
+          strokeWidth: 2.5,
+          color: TelegramColors.accentOf(brightness),
+        ),
+      );
     }
     if (state.status == ChatStatus.error) {
-      return Center(child: Text(state.error ?? 'Failed to load'));
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Text(
+            state.error ?? 'Failed to load chat',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: TelegramColors.textSecondaryOf(brightness)),
+          ),
+        ),
+      );
     }
     if (state.messages.isEmpty) {
-      return const Center(child: Text('No messages'));
+      return Center(
+        child: Text(
+          'No messages',
+          style: TextStyle(color: TelegramColors.textSecondaryOf(brightness)),
+        ),
+      );
     }
 
-    final items = _buildItems(state.messages);
+    final items = _buildItems(state.messages, state.chat!);
 
     return ListView.builder(
       controller: _scrollController,
       reverse: true,
-      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+      physics: const ClampingScrollPhysics(),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       itemCount: items.length + (state.loadingOlder ? 1 : 0),
       itemBuilder: (context, idx) {
-        if (idx == items.length) {
-          return const Padding(
-            padding: EdgeInsets.all(12),
-            child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+        if (state.loadingOlder && idx == items.length) {
+          return Padding(
+            padding: const EdgeInsets.all(12),
+            child: Center(
+              child: SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: TelegramColors.accentOf(brightness),
+                ),
+              ),
+            ),
           );
         }
         return items[idx];
@@ -87,7 +125,7 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  List<Widget> _buildItems(List<Message> messages) {
+  List<Widget> _buildItems(List<Message> messages, Chat chat) {
     final widgets = <Widget>[];
 
     for (var i = 0; i < messages.length; i++) {
@@ -98,15 +136,19 @@ class _ChatScreenState extends State<ChatScreen> {
       if (m.isService) {
         widgets.add(ServiceMessageWidget(message: m));
       } else {
-        final fromSelf = _isSelf(m);
-        final sameAsNext =
-            next != null && !next.isService && next.fromId == m.fromId;
-        final sameAsPrev =
-            prev != null && !prev.isService && prev.fromId == m.fromId;
+        final fromSelf = _isSelf(m, chat);
+        final sameAsNext = next != null &&
+            !next.isService &&
+            next.fromId == m.fromId &&
+            DateFormatter.sameDay(next.date, m.date);
+        final sameAsPrev = prev != null &&
+            !prev.isService &&
+            prev.fromId == m.fromId &&
+            DateFormatter.sameDay(prev.date, m.date);
         widgets.add(MessageBubble(
           message: m,
           fromSelf: fromSelf,
-          showSender: !sameAsPrev,
+          showSender: !sameAsPrev && chat.isGroup,
           tail: !sameAsNext,
         ));
       }
@@ -122,9 +164,4 @@ class _ChatScreenState extends State<ChatScreen> {
 
     return widgets.reversed.toList();
   }
-
-  bool _isSelf(Message m) {
-    return m.fromName.isEmpty;
-  }
 }
-
