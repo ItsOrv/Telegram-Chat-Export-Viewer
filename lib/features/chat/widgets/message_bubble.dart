@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/telegram_colors.dart';
-import '../../../core/theme/telegram_text_styles.dart';
 import '../../../core/utils/date_formatter.dart';
 import '../../../data/models/media_attachment.dart';
 import '../../../data/models/message.dart';
@@ -31,56 +30,69 @@ class MessageBubble extends StatelessWidget {
   final bool showSender;
   final bool tail;
 
-  bool get _isSticker =>
-      message.media?.type == MediaType.sticker ||
-      message.media?.type == MediaType.videoMessage;
+  bool get _isSticker => message.media?.type == MediaType.sticker;
+  bool get _isRoundVideo => message.media?.type == MediaType.videoMessage;
+  bool get _isTransparent => _isSticker || _isRoundVideo;
 
   @override
   Widget build(BuildContext context) {
-    if (_isSticker) {
+    final brightness = Theme.of(context).brightness;
+
+    if (_isTransparent) {
       return Padding(
         padding: EdgeInsets.only(
-          left: fromSelf ? 60 : 6,
-          right: fromSelf ? 6 : 60,
+          left: fromSelf ? 60 : 8,
+          right: fromSelf ? 8 : 60,
           top: 2,
           bottom: tail ? 6 : 1,
         ),
         child: Row(
           mainAxisAlignment:
               fromSelf ? MainAxisAlignment.end : MainAxisAlignment.start,
-          children: [_buildMedia(context)],
+          children: [_buildMedia()],
         ),
       );
     }
 
-    final bg = fromSelf ? TelegramColors.bubbleOut : TelegramColors.bubbleIn;
-    final borderRadius = _bubbleShape();
+    final bg = fromSelf
+        ? TelegramColors.bubbleOutOf(brightness)
+        : TelegramColors.bubbleInOf(brightness);
 
     return Padding(
       padding: EdgeInsets.only(
-        left: fromSelf ? 60 : 8,
-        right: fromSelf ? 8 : 60,
+        left: fromSelf ? 56 : 8,
+        right: fromSelf ? 8 : 56,
         top: showSender ? 4 : 1,
         bottom: tail ? 4 : 1,
       ),
-      child: Row(
-        mainAxisAlignment:
-            fromSelf ? MainAxisAlignment.end : MainAxisAlignment.start,
-        children: [
-          Flexible(
-            child: Container(
-              decoration: BoxDecoration(
-                color: bg,
-                borderRadius: borderRadius,
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x14000000),
-                    blurRadius: 1,
-                    offset: Offset(0, 1),
-                  )
-                ],
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+      child: Align(
+        alignment: fromSelf ? Alignment.centerRight : Alignment.centerLeft,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.of(context).size.width * 0.78,
+          ),
+          child: Container(
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: _bubbleShape(),
+              boxShadow: brightness == Brightness.light
+                  ? const [
+                      BoxShadow(
+                        color: Color(0x14000000),
+                        blurRadius: 1,
+                        offset: Offset(0, 1),
+                      )
+                    ]
+                  : const [
+                      BoxShadow(
+                        color: Color(0x33000000),
+                        blurRadius: 1,
+                        offset: Offset(0, 1),
+                      )
+                    ],
+            ),
+            child: ClipRRect(
+              borderRadius: _bubbleShape(),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
