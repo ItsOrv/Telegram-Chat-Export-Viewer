@@ -71,7 +71,6 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
   final ChatRepository _repo;
   static const _pageSize = 80;
-  int? _topRowId;
 
   Future<void> _onOpened(ChatOpened event, Emitter<ChatState> emit) async {
     emit(state.copyWith(status: ChatStatus.loading, messages: const []));
@@ -85,7 +84,6 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         chatId: event.chatId,
         limit: _pageSize,
       );
-      _topRowId = messages.isNotEmpty ? messages.first.id : null;
       emit(state.copyWith(
         status: ChatStatus.ready,
         chat: chat,
@@ -100,16 +98,15 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
   Future<void> _onLoadMore(
       ChatLoadMoreOlder event, Emitter<ChatState> emit) async {
     if (state.loadingOlder || state.reachedTop || state.chat == null) return;
+    if (state.messages.isEmpty) return;
     emit(state.copyWith(loadingOlder: true));
     final older = await _repo.loadPage(
       chatId: state.chat!.id,
       limit: _pageSize,
-      beforeRowId: _topRowId,
+      beforeMessageId: state.messages.first.id,
     );
-    final combined = [...older.reversed, ...state.messages];
-    if (older.isNotEmpty) _topRowId = older.last.id;
     emit(state.copyWith(
-      messages: combined,
+      messages: [...older, ...state.messages],
       loadingOlder: false,
       reachedTop: older.length < _pageSize,
     ));
