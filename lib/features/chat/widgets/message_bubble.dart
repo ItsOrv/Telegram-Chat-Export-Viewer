@@ -175,20 +175,46 @@ class MessageBubble extends StatelessWidget {
       inner.add(_buildMedia());
     }
     if (message.hasContact) {
-    if (message.hasPoll) widgets.add(PollMessageWidget(poll: message.poll!));
+      inner.add(ContactMessageWidget(contact: message.contact!));
+    }
+    if (message.hasLocation) {
+      inner.add(LocationMessageWidget(location: message.location!));
+    }
+    if (message.hasPoll) {
+      inner.add(PollMessageWidget(poll: message.poll!));
+    }
 
     if (message.entities.isNotEmpty) {
-      widgets.add(Padding(
-        padding: EdgeInsets.only(top: widgets.isNotEmpty ? 4 : 0),
-        child: TextMessageWidget(entities: message.entities, fromSelf: fromSelf),
+      inner.add(Padding(
+        padding: EdgeInsets.only(top: inner.isNotEmpty ? 4 : 0),
+        child: TextMessageWidget(
+          entities: message.entities,
+          fromSelf: fromSelf,
+          darkMode: brightness == Brightness.dark,
+        ),
       ));
     }
 
-    widgets.add(_buildFooter());
+    inner.add(_buildFooter(brightness));
+
+    widgets.add(Padding(
+      padding: EdgeInsets.fromLTRB(
+        hasFullWidthMedia ? 9 : 9,
+        hasFullWidthMedia ? 6 : 6,
+        9,
+        6,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: inner,
+      ),
+    ));
+
     return widgets;
   }
 
-  Widget _buildMedia(BuildContext? context) {
+  Widget _buildMedia() {
     final media = message.media!;
     switch (media.type) {
       case MediaType.photo:
@@ -212,9 +238,11 @@ class MessageBubble extends StatelessWidget {
     }
   }
 
-  Widget _buildFooter() {
+  Widget _buildFooter(Brightness brightness) {
     final time = DateFormatter.messageTime(message.date);
-    final color = fromSelf ? TelegramColors.timeOut : TelegramColors.timeIn;
+    final color = fromSelf
+        ? TelegramColors.timeOutOf(brightness)
+        : TelegramColors.timeInOf(brightness);
     return Padding(
       padding: const EdgeInsets.only(top: 2),
       child: Row(
@@ -222,10 +250,13 @@ class MessageBubble extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
           if (message.editedDate != null) ...[
-            Icon(Icons.edit_outlined, size: 11, color: color),
-            const SizedBox(width: 3),
+            Text('edited',
+                style: TextStyle(
+                    fontSize: 11, color: color, fontStyle: FontStyle.italic)),
+            const SizedBox(width: 4),
           ],
-          Text(time, style: TelegramTextStyles.time.copyWith(color: color)),
+          Text(time,
+              style: TextStyle(fontSize: 11, color: color, height: 1.0)),
         ],
       ),
     );
