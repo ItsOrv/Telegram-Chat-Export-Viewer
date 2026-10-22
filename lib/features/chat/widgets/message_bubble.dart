@@ -96,43 +96,59 @@ class MessageBubble extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
-                children: _bubbleContent(),
+                children: _bubbleContent(brightness),
               ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }
 
   BorderRadius _bubbleShape() {
-    const r = Radius.circular(14);
-    const sharp = Radius.circular(4);
+    const big = Radius.circular(14);
+    const small = Radius.circular(4);
     if (fromSelf) {
       return BorderRadius.only(
-        topLeft: r,
-        topRight: r,
-        bottomLeft: r,
-        bottomRight: tail ? sharp : r,
+        topLeft: big,
+        topRight: big,
+        bottomLeft: big,
+        bottomRight: tail ? small : big,
       );
     }
     return BorderRadius.only(
-      topLeft: r,
-      topRight: r,
-      bottomLeft: tail ? sharp : r,
-      bottomRight: r,
+      topLeft: big,
+      topRight: big,
+      bottomLeft: tail ? small : big,
+      bottomRight: big,
     );
   }
 
-  List<Widget> _bubbleContent() {
+  List<Widget> _bubbleContent(Brightness brightness) {
     final widgets = <Widget>[];
+    final media = message.media;
+    final hasFullWidthMedia = media != null &&
+        (media.type == MediaType.photo ||
+            media.type == MediaType.video ||
+            media.type == MediaType.animation);
 
-    if (showSender && !fromSelf && message.fromName.isNotEmpty && (message.fromId ?? 0) != 0) {
-      widgets.add(Padding(
+    if (hasFullWidthMedia) {
+      widgets.add(_buildMedia());
+    }
+
+    final inner = <Widget>[];
+
+    if (showSender &&
+        !fromSelf &&
+        message.fromName.isNotEmpty &&
+        (message.fromId ?? 0) != 0) {
+      inner.add(Padding(
         padding: const EdgeInsets.only(bottom: 2),
         child: Text(
           message.fromName,
-          style: TelegramTextStyles.senderName.copyWith(
+          style: TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w600,
             color: TelegramColors.senderColorFor(message.fromId ?? 0),
           ),
         ),
@@ -140,21 +156,25 @@ class MessageBubble extends StatelessWidget {
     }
 
     if (message.isForwarded) {
-      widgets.add(ForwardHeaderWidget(from: message.forwardedFrom ?? ''));
-    }
-
-    if (message.isReply) {
-      widgets.add(ReplyPreviewWidget(
-        senderName: 'In reply to',
-        preview: '#${message.replyToId}',
-        fromSelf: fromSelf,
+      inner.add(ForwardHeaderWidget(
+        from: message.forwardedFrom ?? '',
+        darkMode: brightness == Brightness.dark,
       ));
     }
 
-    final media = message.media;
-    if (media != null) widgets.add(_buildMedia(null));
-    if (message.hasContact) widgets.add(ContactMessageWidget(contact: message.contact!));
-    if (message.hasLocation) widgets.add(LocationMessageWidget(location: message.location!));
+    if (message.isReply) {
+      inner.add(ReplyPreviewWidget(
+        senderName: 'In reply to',
+        preview: '#${message.replyToId}',
+        fromSelf: fromSelf,
+        darkMode: brightness == Brightness.dark,
+      ));
+    }
+
+    if (media != null && !hasFullWidthMedia) {
+      inner.add(_buildMedia());
+    }
+    if (message.hasContact) {
     if (message.hasPoll) widgets.add(PollMessageWidget(poll: message.poll!));
 
     if (message.entities.isNotEmpty) {
