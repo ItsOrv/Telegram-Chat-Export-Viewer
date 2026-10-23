@@ -59,20 +59,18 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
                         height: 1.0,
                       ),
                     ),
+                  ],
                 ),
-                Text(
-                  _subtitle(),
-                  style: TelegramTextStyles.chatSubtitle.copyWith(
-                    color: Colors.white.withValues(alpha: 0.7),
-                  ),
-                ),
-              ],
-            ),
-          )
-        ],
+              )
+            ],
+          ),
+        ),
       ),
       actions: [
-        IconButton(icon: const Icon(Icons.search), onPressed: () => context.push('/search?chat=${chat.id}')),
+        IconButton(
+          icon: const Icon(Icons.search_rounded),
+          onPressed: () => context.push('/search?chat=${chat.id}'),
+        ),
       ],
     );
   }
