@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:archive/archive_io.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 
 import '../../../data/models/chat.dart';
 import '../../../data/parsers/telegram_html_parser.dart';
@@ -18,6 +20,13 @@ abstract class ImportEvent extends Equatable {
 
 class ImportPathRequested extends ImportEvent {
   const ImportPathRequested(this.path);
+  final String path;
+  @override
+  List<Object?> get props => [path];
+}
+
+class ImportZipRequested extends ImportEvent {
+  const ImportZipRequested(this.path);
   final String path;
   @override
   List<Object?> get props => [path];
@@ -64,13 +73,42 @@ class ImportState extends Equatable {
 
 class ImportBloc extends Bloc<ImportEvent, ImportState> {
   ImportBloc(this._repo) : super(const ImportState()) {
-    on<ImportPathRequested>(_onRequested);
+    on<ImportPathRequested>(_onPathRequested);
+    on<ImportZipRequested>(_onZipRequested);
     on<ImportReset>((_, emit) => emit(const ImportState()));
   }
 
   final ChatRepository _repo;
 
-  Future<void> _onRequested(
+  Future<void> _onZipRequested(
+      ImportZipRequested event, Emitter<ImportState> emit) async {
+    emit(state.copyWith(
+      inProgress: true,
+      statusText: 'Extracting archive...',
+      chatsImported: 0,
+      importedChatIds: const [],
+    ));
+    try {
+      final docs = await getApplicationDocumentsDirectory();
+      final stem = p.basenameWithoutExtension(event.path);
+      final target = Directory(p.join(docs.path, 'imports', stem));
+      if (target.existsSync()) target.deleteSync(recursive: true);
+      target.createSync(recursive: true);
+
+      final input = InputFileStream(event.path);
+      final archive = ZipDecoder().decodeStream(input);
+      extractArchiveToDisk(archive, target.path);
+      input.close();
+
+      add(ImportPathRequested(target.path));
+    } catch (e) {
+      emit(state.copyWith(
+        inProgress: false,
+        error: 'Failed to extract: $e',
+        statusText: null,
+      ));
+    }
+  }
       ImportPathRequested event, Emitter<ImportState> emit) async {
     emit(state.copyWith(
       inProgress: true,
