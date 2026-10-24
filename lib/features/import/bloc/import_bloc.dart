@@ -109,19 +109,53 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
       ));
     }
   }
+
+  Future<void> _onPathRequested(
       ImportPathRequested event, Emitter<ImportState> emit) async {
     emit(state.copyWith(
       inProgress: true,
-      statusText: 'Looking for result.json...',
+      statusText: 'Looking for export files...',
       chatsImported: 0,
       importedChatIds: const [],
     ));
 
     try {
-      final jsonFiles = await _findResultJsonFiles(event.path);
-      final htmlFolders = jsonFiles.isEmpty
-          ? await _findHtmlExportFolders(event.path)
-          : <Directory>[];
+      if (event.path.startsWith('content://')) {
+        emit(state.copyWith(
+          inProgress: false,
+          error:
+              'This Android version returned a content URI. Please use "Pick zipped export" or grant All-files access in Settings.',
+          statusText: null,
+        ));
+        return;
+      }
+
+      final entityType = FileSystemEntity.typeSync(event.path);
+      final jsonFiles = <File>[];
+      final htmlFolders = <Directory>{};
+
+      if (entityType == FileSystemEntityType.file) {
+        final name = p.basename(event.path).toLowerCase();
+        if (name == 'result.json' || name.endsWith('.json')) {
+          jsonFiles.add(File(event.path));
+        } else if (name.startsWith('messages') && name.endsWith('.html')) {
+          htmlFolders.add(File(event.path).parent);
+        } else {
+          emit(state.copyWith(
+            inProgress: false,
+            error: 'Unsupported file type. Pick result.json or messages.html.',
+            statusText: null,
+          ));
+          return;
+        }
+      } else if (entityType == FileSystemEntityType.directory) {
+        final scan = await _scanDirectory(event.path);
+        jsonFiles.addAll(scan.jsonFiles);
+        htmlFolders.addAll(scan.htmlFolders);
+      } else {
+        emit(state.copyWith(
+          inProgress: false,
+          error: 'Selected path does not exist.',
 
       if (jsonFiles.isEmpty && htmlFolders.isEmpty) {
         emit(state.copyWith(
