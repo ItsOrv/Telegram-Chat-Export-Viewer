@@ -261,6 +261,5 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
 class _ScanResult {
   final List<File> jsonFiles;
   final Set<Directory> htmlFolders;
-  @override
-  List<Object?> get props => [exports];
+  _ScanResult(this.jsonFiles, this.htmlFolders);
 }

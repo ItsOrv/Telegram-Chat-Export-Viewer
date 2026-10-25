@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../../core/theme/telegram_colors.dart';
 import '../bloc/import_bloc.dart';
@@ -10,7 +11,25 @@ class ImportScreen extends StatelessWidget {
 
   final bool standalone;
 
+  Future<bool> _ensurePermission(BuildContext context) async {
+    if (!Theme.of(context).platform.toString().contains('android')) return true;
+    var status = await Permission.manageExternalStorage.status;
+    if (status.isGranted) return true;
+    status = await Permission.manageExternalStorage.request();
+    if (status.isGranted) return true;
+    var legacy = await Permission.storage.status;
+    if (legacy.isGranted) return true;
+    legacy = await Permission.storage.request();
+    return legacy.isGranted;
+  }
+
   Future<void> _pickFolder(BuildContext context) async {
+    final ok = await _ensurePermission(context);
+    if (!context.mounted) return;
+    if (!ok) {
+      _showPermissionDialog(context);
+      return;
+    }
     final picked = await FilePicker.platform.getDirectoryPath(
       dialogTitle: 'Select Telegram export folder',
     );
@@ -19,10 +38,16 @@ class ImportScreen extends StatelessWidget {
     context.read<ImportBloc>().add(ImportPathRequested(picked));
   }
 
-  Future<void> _pickFile(BuildContext context) async {
+  Future<void> _pickJson(BuildContext context) async {
+    final ok = await _ensurePermission(context);
+    if (!context.mounted) return;
+    if (!ok) {
+      _showPermissionDialog(context);
+      return;
+    }
     final result = await FilePicker.platform.pickFiles(
       dialogTitle: 'Select result.json',
-      allowedExtensions: ['json'],
+      allowedExtensions: const ['json'],
       type: FileType.custom,
     );
     final path = result?.files.single.path;
@@ -31,6 +56,17 @@ class ImportScreen extends StatelessWidget {
     context.read<ImportBloc>().add(ImportPathRequested(path));
   }
 
+  Future<void> _pickHtml(BuildContext context) async {
+    final ok = await _ensurePermission(context);
+    if (!context.mounted) return;
+    if (!ok) {
+      _showPermissionDialog(context);
+      return;
+    }
+    final result = await FilePicker.platform.pickFiles(
+      dialogTitle: 'Select any messages.html',
+      allowedExtensions: const ['html'],
+      type: FileType.custom,
   @override
   Widget build(BuildContext context) {
     return Scaffold(
