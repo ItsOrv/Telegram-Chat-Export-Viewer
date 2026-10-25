@@ -218,6 +218,9 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
         } catch (e) {
           emit(state.copyWith(
             inProgress: true,
+            statusText: 'Skipped HTML in ${p.basename(dir.path)}: $e',
+          ));
+        }
       }
 
       emit(state.copyWith(
@@ -225,6 +228,7 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
         statusText: null,
         chatsImported: count,
         importedChatIds: imported,
+        error: count == 0 ? 'No chats could be imported.' : null,
       ));
     } catch (e) {
       emit(state.copyWith(
@@ -235,45 +239,28 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
     }
   }
 
-  Future<List<File>> _findResultJsonFiles(String root) async {
-    final results = <File>[];
-    final entity = FileSystemEntity.typeSync(root);
-    if (entity == FileSystemEntityType.file) {
-      final f = File(root);
-      if (p.basename(f.path).toLowerCase() == 'result.json') results.add(f);
-      return results;
-    }
+  Future<_ScanResult> _scanDirectory(String root) async {
+    final jsonFiles = <File>[];
+    final htmlFolders = <Directory>{};
     final dir = Directory(root);
-    if (!dir.existsSync()) return results;
+    if (!dir.existsSync()) return _ScanResult(jsonFiles, htmlFolders);
 
     await for (final ent in dir.list(recursive: true, followLinks: false)) {
-      if (ent is File && p.basename(ent.path).toLowerCase() == 'result.json') {
-        results.add(ent);
+      if (ent is! File) continue;
+      final name = p.basename(ent.path).toLowerCase();
+      if (name == 'result.json') {
+        jsonFiles.add(ent);
+      } else if (name.startsWith('messages') && name.endsWith('.html')) {
+        htmlFolders.add(ent.parent);
       }
     }
-    return results;
-  }
-
-  Future<List<Directory>> _findHtmlExportFolders(String root) async {
-    final folders = <Directory>{};
-    final dir = Directory(root);
-    if (!dir.existsSync()) return const [];
-
-    await for (final ent in dir.list(recursive: true, followLinks: false)) {
-      if (ent is File) {
-        final name = p.basename(ent.path).toLowerCase();
-        if (name.startsWith('messages') && name.endsWith('.html')) {
-          folders.add(ent.parent);
-        }
-      }
-    }
-    return folders.toList();
+    return _ScanResult(jsonFiles, htmlFolders);
   }
 }
 
-class ParsedExportAggregate extends Equatable {
-  final List<ParsedExport> exports;
-  const ParsedExportAggregate(this.exports);
+class _ScanResult {
+  final List<File> jsonFiles;
+  final Set<Directory> htmlFolders;
   @override
   List<Object?> get props => [exports];
 }
