@@ -156,11 +156,15 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
         emit(state.copyWith(
           inProgress: false,
           error: 'Selected path does not exist.',
+          statusText: null,
+        ));
+        return;
+      }
 
       if (jsonFiles.isEmpty && htmlFolders.isEmpty) {
         emit(state.copyWith(
           inProgress: false,
-          error: 'No Telegram export found (looked for result.json or messages.html)',
+          error: 'No Telegram export found in the selected location.',
           statusText: null,
         ));
         return;
@@ -174,37 +178,46 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
           inProgress: true,
           statusText: 'Parsing ${p.basename(f.parent.path)}...',
         ));
-        final root = f.parent.path;
-        final parser = TelegramJsonParser(exportRoot: root);
-        final result = await parser.parseFile(f.path);
-        await _repo.upsertChat(result.chat);
-        emit(state.copyWith(
-          inProgress: true,
-          statusText:
-              'Saving ${result.messages.length} messages for ${result.chat.name}...',
-        ));
-        await _repo.insertMessages(result.chat.id, result.messages);
-        imported.add(result.chat.id);
-        count++;
+        try {
+          final root = f.parent.path;
+          final parser = TelegramJsonParser(exportRoot: root);
+          final result = await parser.parseFile(f.path);
+          await _repo.upsertChat(result.chat);
+          emit(state.copyWith(
+            inProgress: true,
+            statusText: 'Saving ${result.messages.length} messages for ${result.chat.name}...',
+          ));
+          await _repo.insertMessages(result.chat.id, result.messages);
+          imported.add(result.chat.id);
+          count++;
+        } catch (e) {
+          emit(state.copyWith(
+            inProgress: true,
+            statusText: 'Skipped ${p.basename(f.path)}: $e',
+          ));
+        }
       }
 
       for (final dir in htmlFolders) {
         emit(state.copyWith(
           inProgress: true,
-          statusText: 'Parsing HTML ${p.basename(dir.path)}...',
+          statusText: 'Parsing HTML in ${p.basename(dir.path)}...',
         ));
-        final parser = TelegramHtmlParser(exportRoot: dir.path);
-        final result = await parser.parseFolder();
-        if (result.messages.isEmpty) continue;
-        await _repo.upsertChat(result.chat);
-        emit(state.copyWith(
-          inProgress: true,
-          statusText:
-              'Saving ${result.messages.length} messages for ${result.chat.name}...',
-        ));
-        await _repo.insertMessages(result.chat.id, result.messages);
-        imported.add(result.chat.id);
-        count++;
+        try {
+          final parser = TelegramHtmlParser(exportRoot: dir.path);
+          final result = await parser.parseFolder();
+          if (result.messages.isEmpty) continue;
+          await _repo.upsertChat(result.chat);
+          emit(state.copyWith(
+            inProgress: true,
+            statusText: 'Saving ${result.messages.length} messages for ${result.chat.name}...',
+          ));
+          await _repo.insertMessages(result.chat.id, result.messages);
+          imported.add(result.chat.id);
+          count++;
+        } catch (e) {
+          emit(state.copyWith(
+            inProgress: true,
       }
 
       emit(state.copyWith(
