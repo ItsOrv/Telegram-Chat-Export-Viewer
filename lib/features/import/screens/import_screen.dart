@@ -156,45 +156,23 @@ class ImportScreen extends StatelessWidget {
 
   Widget _progress(BuildContext context, String text) {
     final brightness = Theme.of(context).brightness;
-        ],
-      ),
-    );
-  }
-
-  Widget _empty(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 32),
+        padding: const EdgeInsets.symmetric(horizontal: 40),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 96,
-              height: 96,
-              decoration: const BoxDecoration(
-                color: TelegramColors.appBar,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.cloud_upload_outlined, color: Colors.white, size: 48),
+            CircularProgressIndicator(
+              strokeWidth: 2.5,
+              color: TelegramColors.accentOf(brightness),
             ),
-            const SizedBox(height: 24),
-            const Text(
-              'Import Telegram export',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Pick the folder you exported from Telegram Desktop, or select result.json directly.',
+            const SizedBox(height: 20),
+            Text(
+              text,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 14, color: TelegramColors.textSecondary),
-            ),
-            const SizedBox(height: 32),
-            ElevatedButton.icon(
-              onPressed: () => _pickFolder(context),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: TelegramColors.appBar,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+              style: TextStyle(
+                fontSize: 14,
+                color: TelegramColors.textSecondaryOf(brightness),
               ),
               icon: const Icon(Icons.folder_open),
               label: const Text('Pick folder'),
