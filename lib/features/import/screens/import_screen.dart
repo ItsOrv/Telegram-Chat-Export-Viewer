@@ -106,18 +106,34 @@ class ImportScreen extends StatelessWidget {
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: const Text('NOT NOW'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              openAppSettings();
+            },
+            child: const Text('OPEN SETTINGS'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: standalone
-          ? AppBar(title: const Text('Import Chat'))
-          : null,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: standalone ? AppBar(title: const Text('Import Chat')) : null,
       body: BlocConsumer<ImportBloc, ImportState>(
         listener: (context, state) {
           if (state.chatsImported > 0 && !state.inProgress) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('Imported ${state.chatsImported} chat(s)'),
+                content: Text(
+                  state.chatsImported == 1
+                      ? 'Imported 1 chat'
+                      : 'Imported ${state.chatsImported} chats',
+                ),
               ),
             );
             if (standalone) Navigator.of(context).maybePop();
@@ -130,7 +146,7 @@ class ImportScreen extends StatelessWidget {
         },
         builder: (context, state) {
           if (state.inProgress) {
-            return _progress(state.statusText ?? 'Importing...');
+            return _progress(context, state.statusText ?? 'Importing...');
           }
           return _empty(context);
         },
@@ -138,23 +154,8 @@ class ImportScreen extends StatelessWidget {
     );
   }
 
-  Widget _progress(String text) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const CircularProgressIndicator(
-            color: TelegramColors.appBar,
-          ),
-          const SizedBox(height: 20),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 32),
-            child: Text(
-              text,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 14, color: TelegramColors.textSecondary),
-            ),
-          )
+  Widget _progress(BuildContext context, String text) {
+    final brightness = Theme.of(context).brightness;
         ],
       ),
     );
