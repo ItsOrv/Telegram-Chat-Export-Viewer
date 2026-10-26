@@ -67,6 +67,45 @@ class ImportScreen extends StatelessWidget {
       dialogTitle: 'Select any messages.html',
       allowedExtensions: const ['html'],
       type: FileType.custom,
+    );
+    final path = result?.files.single.path;
+    if (path == null) return;
+    if (!context.mounted) return;
+    context.read<ImportBloc>().add(ImportPathRequested(path));
+  }
+
+  Future<void> _pickZip(BuildContext context) async {
+    final ok = await _ensurePermission(context);
+    if (!context.mounted) return;
+    if (!ok) {
+      _showPermissionDialog(context);
+      return;
+    }
+    final result = await FilePicker.platform.pickFiles(
+      dialogTitle: 'Select zipped export',
+      allowedExtensions: const ['zip'],
+      type: FileType.custom,
+    );
+    final path = result?.files.single.path;
+    if (path == null) return;
+    if (!context.mounted) return;
+    context.read<ImportBloc>().add(ImportZipRequested(path));
+  }
+
+  void _showPermissionDialog(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        title: const Text('Storage access needed'),
+        content: const Text(
+          'TE Reader needs storage access to read your exported Telegram chats.\n\n'
+          'Open Settings and enable "All files access" for TE Reader.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('NOT NOW'),
   @override
   Widget build(BuildContext context) {
     return Scaffold(
