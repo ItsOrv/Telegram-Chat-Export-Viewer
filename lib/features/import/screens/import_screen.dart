@@ -174,18 +174,42 @@ class ImportScreen extends StatelessWidget {
                 fontSize: 14,
                 color: TelegramColors.textSecondaryOf(brightness),
               ),
-              icon: const Icon(Icons.folder_open),
-              label: const Text('Pick folder'),
-            ),
-            const SizedBox(height: 12),
-            TextButton.icon(
-              onPressed: () => _pickFile(context),
-              icon: const Icon(Icons.description_outlined),
-              label: const Text('Pick result.json'),
             ),
           ],
         ),
       ),
     );
   }
+
+  Widget _empty(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    final accent = TelegramColors.accentOf(brightness);
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: 8),
+          Center(
+            child: Container(
+              width: 92,
+              height: 92,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [accent.withValues(alpha: 0.18), accent.withValues(alpha: 0.06)],
+                ),
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: Icon(Icons.cloud_upload_outlined, color: accent, size: 44),
+            ),
+          ),
+          const SizedBox(height: 18),
+          Text(
+            'Import Telegram export',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 20,
 }
