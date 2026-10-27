@@ -212,4 +212,43 @@ class ImportScreen extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 20,
+              fontWeight: FontWeight.w600,
+              color: TelegramColors.textPrimaryOf(brightness),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Choose a folder, a result.json, a messages.html, or a zipped export.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 13.5,
+              color: TelegramColors.textSecondaryOf(brightness),
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 22),
+          _option(
+            context,
+            icon: Icons.folder_open_rounded,
+            title: 'Pick export folder',
+            subtitle: 'Recommended for full media support',
+            onTap: () => _pickFolder(context),
+          ),
+          _option(
+            context,
+            icon: Icons.description_outlined,
+            title: 'Pick result.json',
+            subtitle: 'Telegram Desktop JSON export',
+            onTap: () => _pickJson(context),
+          ),
+          _option(
+            context,
+            icon: Icons.html_rounded,
+            title: 'Pick messages.html',
+            subtitle: 'Telegram Desktop HTML export',
+            onTap: () => _pickHtml(context),
+          ),
+          _option(
+            context,
+            icon: Icons.folder_zip_outlined,
 }
