@@ -290,4 +290,43 @@ class ImportScreen extends StatelessWidget {
                   height: 40,
                   decoration: BoxDecoration(
                     color: accent.withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, color: accent, size: 22),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: TelegramColors.textPrimaryOf(brightness),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          color: TelegramColors.textSecondaryOf(brightness),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: TelegramColors.textSecondaryOf(brightness),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
