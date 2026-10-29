@@ -57,13 +57,13 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  bool _isSelf(Message m, Chat chat, int? meId) {
-    if (meId != null) return m.fromId == meId;
+  bool _isSelf(Message m, Chat chat, int? meId, String? meName) {
+    if (meId != null && m.fromId != null) return m.fromId == meId;
+    if (meName != null && m.fromName.isNotEmpty) return m.fromName == meName;
     if (chat.type == ChatType.savedMessages) return true;
     if (chat.type == ChatType.personal || chat.type == ChatType.bot) {
-      final fromId = m.fromId;
-      if (fromId == null) return false;
-      return fromId != chat.id;
+      if (m.fromId != null) return m.fromId != chat.id;
+      if (m.fromName.isNotEmpty) return m.fromName != chat.name;
     }
     return false;
   }
@@ -98,7 +98,7 @@ class _ChatScreenState extends State<ChatScreen> {
       );
     }
 
-    final items = _buildItems(state.messages, state.chat!, state.meId);
+    final items = _buildItems(state.messages, state.chat!, state.meId, state.meName);
 
     return ListView.builder(
       controller: _scrollController,
@@ -127,7 +127,7 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  List<Widget> _buildItems(List<Message> messages, Chat chat, int? meId) {
+  List<Widget> _buildItems(List<Message> messages, Chat chat, int? meId, String? meName) {
     final widgets = <Widget>[];
 
     if (messages.isNotEmpty) {
@@ -142,14 +142,22 @@ class _ChatScreenState extends State<ChatScreen> {
       if (m.isService) {
         widgets.add(ServiceMessageWidget(message: m));
       } else {
-        final fromSelf = _isSelf(m, chat, meId);
+        final fromSelf = _isSelf(m, chat, meId, meName);
+        bool sameSender(Message a, Message b) {
+          if (a.fromId != null && b.fromId != null) return a.fromId == b.fromId;
+          if (a.fromName.isNotEmpty && b.fromName.isNotEmpty) {
+            return a.fromName == b.fromName;
+          }
+          return a.fromName.isEmpty && b.fromName.isEmpty;
+        }
+
         final sameAsNext = next != null &&
             !next.isService &&
-            next.fromId == m.fromId &&
+            sameSender(next, m) &&
             DateFormatter.sameDay(next.date, m.date);
         final sameAsPrev = prev != null &&
             !prev.isService &&
-            prev.fromId == m.fromId &&
+            sameSender(prev, m) &&
             DateFormatter.sameDay(prev.date, m.date);
         widgets.add(MessageBubble(
           message: m,

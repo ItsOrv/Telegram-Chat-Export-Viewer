@@ -32,6 +32,7 @@ class ChatState extends Equatable {
   final bool reachedTop;
   final String? error;
   final int? meId;
+  final String? meName;
 
   const ChatState({
     this.status = ChatStatus.initial,
@@ -41,6 +42,7 @@ class ChatState extends Equatable {
     this.reachedTop = false,
     this.error,
     this.meId,
+    this.meName,
   });
 
   ChatState copyWith({
@@ -51,6 +53,7 @@ class ChatState extends Equatable {
     bool? reachedTop,
     String? error,
     int? meId,
+    String? meName,
   }) =>
       ChatState(
         status: status ?? this.status,
@@ -60,11 +63,12 @@ class ChatState extends Equatable {
         reachedTop: reachedTop ?? this.reachedTop,
         error: error,
         meId: meId ?? this.meId,
+        meName: meName ?? this.meName,
       );
 
   @override
   List<Object?> get props =>
-      [status, chat, messages, loadingOlder, reachedTop, error, meId];
+      [status, chat, messages, loadingOlder, reachedTop, error, meId, meName];
 }
 
 class ChatBloc extends Bloc<ChatEvent, ChatState> {
@@ -89,11 +93,13 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         limit: _pageSize,
       );
       final meId = _detectMeId(chat, messages);
+      final meName = meId == null ? _detectMeName(chat, messages) : null;
       emit(state.copyWith(
         status: ChatStatus.ready,
         chat: chat,
         messages: messages,
         meId: meId,
+        meName: meName,
         reachedTop: messages.length < _pageSize,
       ));
     } catch (e) {
@@ -118,6 +124,19 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     if (notChatId.isNotEmpty && fromIds.length == 2) {
       return notChatId.first;
     }
+    return null;
+  }
+
+  String? _detectMeName(Chat chat, List<Message> messages) {
+    final names = messages
+        .where((m) => !m.isService && m.fromName.isNotEmpty)
+        .map((m) => m.fromName)
+        .toSet();
+    if (names.isEmpty) return null;
+    if (chat.type == ChatType.savedMessages) return names.first;
+    final others = names.where((n) => n != chat.name).toList();
+    if (others.length == 1) return others.first;
+    if (others.isNotEmpty && names.length == 2) return others.first;
     return null;
   }
 

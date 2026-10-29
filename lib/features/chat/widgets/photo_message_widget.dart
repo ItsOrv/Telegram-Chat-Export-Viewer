@@ -15,23 +15,23 @@ class PhotoMessageWidget extends StatelessWidget {
     final w = media.width;
     final h = media.height;
     if (w == null || h == null || w == 0 || h == 0) return 1.4;
-    return w / h;
+    return (w / h).clamp(0.5, 2.5);
   }
 
   @override
   Widget build(BuildContext context) {
     final path = media.path;
-    if (path == null || !File(path).existsSync()) {
-      return _placeholder();
-    }
+    final exists = path != null && File(path).existsSync();
+    if (!exists) return _placeholder(context);
+
     return GestureDetector(
       onTap: () => context.push('/photo?path=${Uri.encodeQueryComponent(path)}'),
       child: Hero(
         tag: path,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 320),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 320),
+          child: AspectRatio(
+            aspectRatio: _aspect(),
             child: AspectRatio(
               aspectRatio: _aspect().clamp(0.5, 2.5),
               child: Image.file(File(path), fit: BoxFit.cover),
