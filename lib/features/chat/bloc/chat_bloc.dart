@@ -31,6 +31,7 @@ class ChatState extends Equatable {
   final bool loadingOlder;
   final bool reachedTop;
   final String? error;
+  final int? meId;
 
   const ChatState({
     this.status = ChatStatus.initial,
@@ -39,6 +40,7 @@ class ChatState extends Equatable {
     this.loadingOlder = false,
     this.reachedTop = false,
     this.error,
+    this.meId,
   });
 
   ChatState copyWith({
@@ -48,6 +50,7 @@ class ChatState extends Equatable {
     bool? loadingOlder,
     bool? reachedTop,
     String? error,
+    int? meId,
   }) =>
       ChatState(
         status: status ?? this.status,
@@ -56,11 +59,12 @@ class ChatState extends Equatable {
         loadingOlder: loadingOlder ?? this.loadingOlder,
         reachedTop: reachedTop ?? this.reachedTop,
         error: error,
+        meId: meId ?? this.meId,
       );
 
   @override
   List<Object?> get props =>
-      [status, chat, messages, loadingOlder, reachedTop, error];
+      [status, chat, messages, loadingOlder, reachedTop, error, meId];
 }
 
 class ChatBloc extends Bloc<ChatEvent, ChatState> {
@@ -84,15 +88,37 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         chatId: event.chatId,
         limit: _pageSize,
       );
+      final meId = _detectMeId(chat, messages);
       emit(state.copyWith(
         status: ChatStatus.ready,
         chat: chat,
         messages: messages,
+        meId: meId,
         reachedTop: messages.length < _pageSize,
       ));
     } catch (e) {
       emit(state.copyWith(status: ChatStatus.error, error: e.toString()));
     }
+  }
+
+  int? _detectMeId(Chat chat, List<Message> messages) {
+    final fromIds = messages
+        .where((m) => !m.isService)
+        .map((m) => m.fromId)
+        .whereType<int>()
+        .toSet();
+    if (fromIds.isEmpty) return null;
+
+    if (chat.type == ChatType.savedMessages) {
+      return fromIds.first;
+    }
+
+    final notChatId = fromIds.where((id) => id != chat.id).toList();
+    if (notChatId.length == 1) return notChatId.first;
+    if (notChatId.isNotEmpty && fromIds.length == 2) {
+      return notChatId.first;
+    }
+    return null;
   }
 
   Future<void> _onLoadMore(
