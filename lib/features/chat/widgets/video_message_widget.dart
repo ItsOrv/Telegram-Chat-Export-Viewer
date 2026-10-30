@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme/telegram_colors.dart';
 import '../../../data/models/media_attachment.dart';
 
 class VideoMessageWidget extends StatelessWidget {
@@ -13,9 +14,14 @@ class VideoMessageWidget extends StatelessWidget {
 
   String _duration() {
     final s = media.durationSeconds ?? 0;
+    if (s <= 0) return animated ? 'GIF' : '';
     final m = s ~/ 60;
     final r = s % 60;
     return '$m:${r.toString().padLeft(2, '0')}';
+  }
+
+  double _aspect() {
+    final w = media.width;
   }
 
   @override
