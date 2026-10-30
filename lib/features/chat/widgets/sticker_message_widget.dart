@@ -12,23 +12,33 @@ class StickerMessageWidget extends StatelessWidget {
 
   bool get _supported {
     final p = media.path?.toLowerCase() ?? '';
-    return p.endsWith('.webp') || p.endsWith('.png') || p.endsWith('.gif');
+    return p.endsWith('.webp') || p.endsWith('.png') || p.endsWith('.gif') || p.endsWith('.jpg');
   }
 
   @override
   Widget build(BuildContext context) {
-    final size = 140.0;
+    const size = 140.0;
     final path = media.path;
+    final brightness = Theme.of(context).brightness;
     if (path == null || !File(path).existsSync() || !_supported) {
+      final color = TelegramColors.textSecondaryOf(brightness);
       return Container(
         width: size,
         height: size,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: TelegramColors.textSecondary.withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(12),
+          color: color.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(16),
         ),
-        child: const Icon(Icons.emoji_emotions_outlined, size: 48, color: Colors.white),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.emoji_emotions_outlined, size: 44, color: color),
+            const SizedBox(height: 4),
+            Text('Sticker',
+                style: TextStyle(color: color, fontSize: 11)),
+          ],
+        ),
       );
     }
     return Image.file(File(path), width: size, height: size, fit: BoxFit.contain);
