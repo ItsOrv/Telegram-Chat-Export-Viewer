@@ -12,7 +12,7 @@ class ImportScreen extends StatelessWidget {
   final bool standalone;
 
   Future<bool> _ensurePermission(BuildContext context) async {
-    if (!Theme.of(context).platform.toString().contains('android')) return true;
+    if (Theme.of(context).platform != TargetPlatform.android) return true;
     var status = await Permission.manageExternalStorage.status;
     if (status.isGranted) return true;
     status = await Permission.manageExternalStorage.request();
@@ -21,6 +21,24 @@ class ImportScreen extends StatelessWidget {
     if (legacy.isGranted) return true;
     legacy = await Permission.storage.request();
     return legacy.isGranted;
+  }
+
+  Future<void> _pickZip(BuildContext context) async {
+    final ok = await _ensurePermission(context);
+    if (!context.mounted) return;
+    if (!ok) {
+      _showPermissionDialog(context);
+      return;
+    }
+    final result = await FilePicker.platform.pickFiles(
+      dialogTitle: 'Select zipped export',
+      allowedExtensions: const ['zip'],
+      type: FileType.custom,
+    );
+    final path = result?.files.single.path;
+    if (path == null) return;
+    if (!context.mounted) return;
+    context.read<ImportBloc>().add(ImportZipRequested(path));
   }
 
   Future<void> _pickFolder(BuildContext context) async {
@@ -72,24 +90,6 @@ class ImportScreen extends StatelessWidget {
     if (path == null) return;
     if (!context.mounted) return;
     context.read<ImportBloc>().add(ImportPathRequested(path));
-  }
-
-  Future<void> _pickZip(BuildContext context) async {
-    final ok = await _ensurePermission(context);
-    if (!context.mounted) return;
-    if (!ok) {
-      _showPermissionDialog(context);
-      return;
-    }
-    final result = await FilePicker.platform.pickFiles(
-      dialogTitle: 'Select zipped export',
-      allowedExtensions: const ['zip'],
-      type: FileType.custom,
-    );
-    final path = result?.files.single.path;
-    if (path == null) return;
-    if (!context.mounted) return;
-    context.read<ImportBloc>().add(ImportZipRequested(path));
   }
 
   void _showPermissionDialog(BuildContext context) {
@@ -185,15 +185,14 @@ class ImportScreen extends StatelessWidget {
     final brightness = Theme.of(context).brightness;
     final accent = TelegramColors.accentOf(brightness);
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 8),
           Center(
             child: Container(
-              width: 92,
-              height: 92,
+              width: 80,
+              height: 80,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
@@ -203,30 +202,29 @@ class ImportScreen extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
-              child: Icon(Icons.cloud_upload_outlined, color: accent, size: 44),
+              child: Icon(Icons.cloud_upload_outlined, color: accent, size: 38),
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
           Text(
             'Import Telegram export',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 20,
+              fontSize: 19,
               fontWeight: FontWeight.w600,
               color: TelegramColors.textPrimaryOf(brightness),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Text(
-            'Choose a folder, a result.json, a messages.html, or a zipped export.',
+            'Choose how you want to import.',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 13.5,
               color: TelegramColors.textSecondaryOf(brightness),
-              height: 1.4,
             ),
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 18),
           _option(
             context,
             icon: Icons.folder_open_rounded,
