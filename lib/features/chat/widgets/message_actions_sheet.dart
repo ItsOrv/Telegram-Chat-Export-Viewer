@@ -39,3 +39,44 @@ class _MessageActionsSheet extends StatelessWidget {
                   icon: Icons.copy_rounded,
                   label: 'Copy',
                   onTap: () async {
+                    await Clipboard.setData(ClipboardData(text: text));
+                    if (!context.mounted) return;
+                    Navigator.pop(context);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Copied to clipboard')),
+                    );
+                  }),
+            if (text.isNotEmpty)
+              _row(context,
+                  icon: Icons.share_rounded,
+                  label: 'Share',
+                  onTap: () async {
+                    await SharePlus.instance.share(ShareParams(text: text));
+                    if (!context.mounted) return;
+                    Navigator.pop(context);
+                  }),
+            _row(context,
+                icon: Icons.info_outline_rounded,
+                label: 'Message details',
+                onTap: () {
+                  Navigator.pop(context);
+                  _showDetails(context);
+                }),
+            const SizedBox(height: 4),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _grabber(Brightness b) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Container(
+          width: 36,
+          height: 4,
+          decoration: BoxDecoration(
+            color: TelegramColors.textSecondaryOf(b).withValues(alpha: 0.3),
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+      );
