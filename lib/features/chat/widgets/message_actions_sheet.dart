@@ -121,3 +121,44 @@ class _MessageActionsSheet extends StatelessWidget {
             _detail('ID', message.id.toString(), brightness),
             _detail('Date', DateFormatter.dateSeparator(message.date), brightness),
             _detail('Time', DateFormatter.messageTime(message.date), brightness),
+            if (message.editedDate != null)
+              _detail(
+                  'Edited',
+                  '${DateFormatter.dateSeparator(message.editedDate!)} ${DateFormatter.messageTime(message.editedDate!)}',
+                  brightness),
+            if (message.fromName.isNotEmpty)
+              _detail('From', message.fromName, brightness),
+            if (message.fromId != null)
+              _detail('User ID', message.fromId.toString(), brightness),
+            if (message.replyToId != null)
+              _detail('Reply to', message.replyToId.toString(), brightness),
+            if (message.forwardedFrom != null)
+              _detail('Forwarded from', message.forwardedFrom!, brightness),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('CLOSE'),
+          )
+        ],
+      ),
+    );
+  }
+
+  Widget _detail(String label, String value, Brightness b) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: RichText(
+          text: TextSpan(
+            children: [
+              TextSpan(
+                text: '$label: ',
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: TelegramColors.textPrimaryOf(b),
+                  fontSize: 14,
+                ),
+              ),
+              TextSpan(
+                text: value,
+                style: TextStyle(
