@@ -80,3 +80,44 @@ class _MessageActionsSheet extends StatelessWidget {
           ),
         ),
       );
+
+  Widget _row(BuildContext context,
+      {required IconData icon,
+      required String label,
+      required VoidCallback onTap}) {
+    final brightness = Theme.of(context).brightness;
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        child: Row(
+          children: [
+            Icon(icon, color: TelegramColors.textSecondaryOf(brightness), size: 22),
+            const SizedBox(width: 16),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 15,
+                color: TelegramColors.textPrimaryOf(brightness),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showDetails(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    showDialog<void>(
+      context: context,
+      builder: (_) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        title: const Text('Message details'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _detail('ID', message.id.toString(), brightness),
+            _detail('Date', DateFormatter.dateSeparator(message.date), brightness),
+            _detail('Time', DateFormatter.messageTime(message.date), brightness),
