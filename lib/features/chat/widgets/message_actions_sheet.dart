@@ -162,3 +162,12 @@ class _MessageActionsSheet extends StatelessWidget {
               TextSpan(
                 text: value,
                 style: TextStyle(
+                  color: TelegramColors.textPrimaryOf(b),
+                  fontSize: 14,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+}
