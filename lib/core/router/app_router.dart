@@ -39,6 +39,8 @@ GoRouter buildRouter(ChatRepository repo, SettingsController settings) {
       GoRoute(
         path: '/settings',
         builder: (context, state) => SettingsScreen(controller: settings),
+      ),
+      GoRoute(
         path: '/photo',
         builder: (context, state) {
           final path = state.uri.queryParameters['path'] ?? '';
