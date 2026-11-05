@@ -9,8 +9,10 @@ import '../../features/media_viewer/screens/photo_viewer_screen.dart';
 import '../../features/media_viewer/screens/video_player_screen.dart';
 import '../../features/search/bloc/search_bloc.dart';
 import '../../features/search/screens/search_screen.dart';
+import '../../features/settings/screens/settings_screen.dart';
+import '../settings/settings_controller.dart';
 
-GoRouter buildRouter(ChatRepository repo) {
+GoRouter buildRouter(ChatRepository repo, SettingsController settings) {
   return GoRouter(
     routes: [
       GoRoute(
@@ -35,6 +37,8 @@ GoRouter buildRouter(ChatRepository repo) {
         ),
       ),
       GoRoute(
+        path: '/settings',
+        builder: (context, state) => SettingsScreen(controller: settings),
         path: '/photo',
         builder: (context, state) {
           final path = state.uri.queryParameters['path'] ?? '';
