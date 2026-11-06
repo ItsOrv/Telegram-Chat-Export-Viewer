@@ -35,3 +35,25 @@ class SettingsController extends ChangeNotifier {
       _themeMode = AppThemeMode.values
           .firstWhere((t) => t.name == raw, orElse: () => AppThemeMode.system);
     }
+    _textScale = _prefs.getDouble('textScale') ?? 1.0;
+    _wallpaper = _prefs.getBool('wallpaper') ?? true;
+  }
+
+  Future<void> setThemeMode(AppThemeMode mode) async {
+    _themeMode = mode;
+    notifyListeners();
+    await _prefs.setString('themeMode', mode.name);
+  }
+
+  Future<void> setTextScale(double scale) async {
+    _textScale = scale.clamp(0.8, 1.4);
+    notifyListeners();
+    await _prefs.setDouble('textScale', _textScale);
+  }
+
+  Future<void> setWallpaper(bool enabled) async {
+    _wallpaper = enabled;
+    notifyListeners();
+    await _prefs.setBool('wallpaper', enabled);
+  }
+}

@@ -51,7 +51,7 @@ class _MessageActionsSheet extends StatelessWidget {
                   icon: Icons.share_rounded,
                   label: 'Share',
                   onTap: () async {
-                    await SharePlus.instance.share(ShareParams(text: text));
+                    await Share.share(text);
                     if (!context.mounted) return;
                     Navigator.pop(context);
                   }),
