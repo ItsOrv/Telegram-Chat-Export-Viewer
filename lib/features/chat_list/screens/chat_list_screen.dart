@@ -97,6 +97,13 @@ class _ChatListScreenState extends State<ChatListScreen> {
                 child: Row(
                   children: [
                     Icon(Icons.settings_outlined, size: 20),
+                    SizedBox(width: 12),
+                    Text('Settings'),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ],
       ),
       body: BlocListener<ImportBloc, ImportState>(
