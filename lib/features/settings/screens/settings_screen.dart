@@ -68,3 +68,42 @@ class SettingsScreen extends StatelessWidget {
               _divider(brightness),
               _sectionHeader(context, 'About'),
               const ListTile(
+                contentPadding:
+                    EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+                title: Text('TE Reader'),
+                subtitle: Text('Version 0.1.0'),
+              ),
+              const ListTile(
+                contentPadding:
+                    EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+                title: Text('Built with Flutter'),
+                subtitle: Text('Read your Telegram archive, like Telegram'),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _sectionHeader(BuildContext context, String text) {
+    final brightness = Theme.of(context).brightness;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
+      child: Text(
+        text.toUpperCase(),
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.5,
+          color: TelegramColors.accentOf(brightness),
+        ),
+      ),
+    );
+  }
+
+  Widget _themeTile(BuildContext context, AppThemeMode mode, String label,
+      IconData icon) {
+    final brightness = Theme.of(context).brightness;
+    final selected = controller.themeMode == mode;
+    return ListTile(
