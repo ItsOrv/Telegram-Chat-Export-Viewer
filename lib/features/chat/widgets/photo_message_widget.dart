@@ -1,10 +1,12 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/telegram_colors.dart';
 import '../../../data/models/media_attachment.dart';
+import '../bloc/chat_bloc.dart';
 
 class PhotoMessageWidget extends StatelessWidget {
   const PhotoMessageWidget({super.key, required this.media});
@@ -24,8 +26,12 @@ class PhotoMessageWidget extends StatelessWidget {
     final exists = path != null && File(path).existsSync();
     if (!exists) return _placeholder(context);
 
+    final chatId = context.read<ChatBloc>().state.chat?.id;
+    final query = 'path=${Uri.encodeQueryComponent(path)}'
+        '${chatId != null ? '&chat=$chatId' : ''}';
+
     return GestureDetector(
-      onTap: () => context.push('/photo?path=${Uri.encodeQueryComponent(path)}'),
+      onTap: () => context.push('/photo?$query'),
       child: Hero(
         tag: path,
         child: LayoutBuilder(

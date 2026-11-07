@@ -116,6 +116,22 @@ class ChatRepository {
     return ordered.map(_messageFromRow).toList();
   }
 
+  Future<List<String>> photoPathsInChat(int chatId) async {
+    final rows = await (_db.select(_db.messages)
+          ..where((t) =>
+              t.chatId.equals(chatId) &
+              t.mediaJson.isNotNull() &
+              t.mediaJson.like('%"type":"photo"%'))
+          ..orderBy([(t) => OrderingTerm(expression: t.messageId)]))
+        .get();
+    final paths = <String>[];
+    for (final r in rows) {
+      final media = _decodeMedia(r.mediaJson);
+      if (media?.path != null) paths.add(media!.path!);
+    }
+    return paths;
+  }
+
   Future<List<MessageRow>> searchByText(
       {required String query, int limit = 100}) async {
     if (query.trim().isEmpty) return const [];
