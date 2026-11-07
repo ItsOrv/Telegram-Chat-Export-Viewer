@@ -107,3 +107,25 @@ class SettingsScreen extends StatelessWidget {
     final brightness = Theme.of(context).brightness;
     final selected = controller.themeMode == mode;
     return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
+      leading: Icon(
+        icon,
+        color: selected
+            ? TelegramColors.accentOf(brightness)
+            : TelegramColors.textSecondaryOf(brightness),
+      ),
+      title: Text(label),
+      trailing: selected
+          ? Icon(Icons.check_rounded,
+              color: TelegramColors.accentOf(brightness))
+          : null,
+      onTap: () => controller.setThemeMode(mode),
+    );
+  }
+
+  Widget _divider(Brightness b) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Container(
+            height: 6, color: TelegramColors.dividerOf(b).withValues(alpha: 0.4)),
+      );
+}
