@@ -32,24 +32,71 @@ class _PhotoViewerScreenState extends State<PhotoViewerScreen> {
   @override
   void initState() {
     super.initState();
+    _paths = [widget.path];
+    _index = 0;
+    _pageController = PageController();
+    if (widget.repo != null && widget.chatId != null) {
+      _loadGallery();
+    }
+  }
+
+  Future<void> _loadGallery() async {
+    final all = await widget.repo!.photoPathsInChat(widget.chatId!);
+    if (!mounted || all.isEmpty) return;
+    final i = all.indexOf(widget.path);
+    setState(() {
+      _paths = all;
+      _index = i < 0 ? 0 : i;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _pageController.jumpToPage(_index);
+    });
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-        leading: IconButton(icon: const Icon(Icons.close), onPressed: () => context.pop()),
+        backgroundColor: Colors.black54,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.close, color: Colors.white),
+          onPressed: () => context.pop(),
+        ),
+        title: _paths.length > 1
+            ? Text('${_index + 1} of ${_paths.length}',
+                style: const TextStyle(color: Colors.white, fontSize: 15))
+            : null,
+        systemOverlayStyle: SystemUiOverlayStyle.light,
       ),
-      body: Hero(
-        tag: path,
-        child: PhotoView(
-          imageProvider: FileImage(File(path)),
-          backgroundDecoration: const BoxDecoration(color: Colors.black),
-          minScale: PhotoViewComputedScale.contained,
+      body: PhotoViewGallery.builder(
+        scrollPhysics: const BouncingScrollPhysics(),
+        backgroundDecoration: const BoxDecoration(color: Colors.black),
+        pageController: _pageController,
+        onPageChanged: (i) => setState(() => _index = i),
+        itemCount: _paths.length,
+        builder: (context, index) {
+          final path = _paths[index];
+          return PhotoViewGalleryPageOptions(
+            imageProvider: FileImage(File(path)),
+            minScale: PhotoViewComputedScale.contained,
+            maxScale: PhotoViewComputedScale.covered * 4,
+            heroAttributes: PhotoViewHeroAttributes(tag: path),
+          );
+        },
+        loadingBuilder: (context, event) => const Center(
+          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
         ),
       ),
     );
   }
 }
+
