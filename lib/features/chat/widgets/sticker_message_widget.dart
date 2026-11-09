@@ -85,3 +85,44 @@ class _TgsStickerState extends State<_TgsSticker> {
     final bytes = Uint8List.fromList(decoded);
     return LottieComposition.fromBytes(bytes);
   }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: widget.size,
+      height: widget.size,
+      child: FutureBuilder<LottieComposition>(
+        future: _future,
+        builder: (context, snap) {
+          if (!snap.hasData) {
+            return Center(
+              child: SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color:
+                      TelegramColors.accentOf(Theme.of(context).brightness),
+                ),
+              ),
+            );
+          }
+          if (snap.hasError) {
+            return Center(
+              child: Icon(
+                Icons.broken_image_outlined,
+                color: TelegramColors.textSecondaryOf(
+                    Theme.of(context).brightness),
+              ),
+            );
+          }
+          return Lottie(
+            composition: snap.data,
+            repeat: true,
+            fit: BoxFit.contain,
+          );
+        },
+      ),
+    );
+  }
+}
