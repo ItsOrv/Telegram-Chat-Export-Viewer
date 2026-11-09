@@ -42,5 +42,46 @@ class StickerMessageWidget extends StatelessWidget {
   Widget _placeholder(Brightness brightness, double size) {
     final color = TelegramColors.textSecondaryOf(brightness);
     return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.emoji_emotions_outlined, size: 44, color: color),
+          const SizedBox(height: 4),
+          Text('Sticker', style: TextStyle(color: color, fontSize: 11)),
+        ],
+      ),
+    );
   }
 }
+
+class _TgsSticker extends StatefulWidget {
+  const _TgsSticker({required this.path, required this.size});
+  final String path;
+  final double size;
+
+  @override
+  State<_TgsSticker> createState() => _TgsStickerState();
+}
+
+class _TgsStickerState extends State<_TgsSticker> {
+  Future<LottieComposition>? _future;
+
+  @override
+  void initState() {
+    super.initState();
+    _future = _decode();
+  }
+
+  Future<LottieComposition> _decode() async {
+    final raw = await File(widget.path).readAsBytes();
+    final decoded = GZipDecoder().decodeBytes(raw);
+    final bytes = Uint8List.fromList(decoded);
+    return LottieComposition.fromBytes(bytes);
+  }
