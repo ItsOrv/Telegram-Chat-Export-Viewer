@@ -81,6 +81,17 @@ class $ChatsTable extends Chats with TableInfo<$ChatsTable, ChatRow> {
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _photoPathMeta = const VerificationMeta(
+    'photoPath',
+  );
+  @override
+  late final GeneratedColumn<String> photoPath = GeneratedColumn<String>(
+    'photo_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _importedAtMeta = const VerificationMeta(
     'importedAt',
   );
@@ -102,6 +113,7 @@ class $ChatsTable extends Chats with TableInfo<$ChatsTable, ChatRow> {
     messageCount,
     lastMessageDate,
     lastMessagePreview,
+    photoPath,
     importedAt,
   ];
   @override
@@ -170,6 +182,12 @@ class $ChatsTable extends Chats with TableInfo<$ChatsTable, ChatRow> {
         ),
       );
     }
+    if (data.containsKey('photo_path')) {
+      context.handle(
+        _photoPathMeta,
+        photoPath.isAcceptableOrUnknown(data['photo_path']!, _photoPathMeta),
+      );
+    }
     if (data.containsKey('imported_at')) {
       context.handle(
         _importedAtMeta,
@@ -213,6 +231,10 @@ class $ChatsTable extends Chats with TableInfo<$ChatsTable, ChatRow> {
         DriftSqlType.string,
         data['${effectivePrefix}last_message_preview'],
       ),
+      photoPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}photo_path'],
+      ),
       importedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}imported_at'],
@@ -234,6 +256,7 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
   final int messageCount;
   final DateTime? lastMessageDate;
   final String? lastMessagePreview;
+  final String? photoPath;
   final DateTime importedAt;
   const ChatRow({
     required this.id,
@@ -243,6 +266,7 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
     required this.messageCount,
     this.lastMessageDate,
     this.lastMessagePreview,
+    this.photoPath,
     required this.importedAt,
   });
   @override
@@ -258,6 +282,9 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
     }
     if (!nullToAbsent || lastMessagePreview != null) {
       map['last_message_preview'] = Variable<String>(lastMessagePreview);
+    }
+    if (!nullToAbsent || photoPath != null) {
+      map['photo_path'] = Variable<String>(photoPath);
     }
     map['imported_at'] = Variable<DateTime>(importedAt);
     return map;
@@ -276,6 +303,9 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
       lastMessagePreview: lastMessagePreview == null && nullToAbsent
           ? const Value.absent()
           : Value(lastMessagePreview),
+      photoPath: photoPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(photoPath),
       importedAt: Value(importedAt),
     );
   }
@@ -295,6 +325,7 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
       lastMessagePreview: serializer.fromJson<String?>(
         json['lastMessagePreview'],
       ),
+      photoPath: serializer.fromJson<String?>(json['photoPath']),
       importedAt: serializer.fromJson<DateTime>(json['importedAt']),
     );
   }
@@ -309,6 +340,7 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
       'messageCount': serializer.toJson<int>(messageCount),
       'lastMessageDate': serializer.toJson<DateTime?>(lastMessageDate),
       'lastMessagePreview': serializer.toJson<String?>(lastMessagePreview),
+      'photoPath': serializer.toJson<String?>(photoPath),
       'importedAt': serializer.toJson<DateTime>(importedAt),
     };
   }

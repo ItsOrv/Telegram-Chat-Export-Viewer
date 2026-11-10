@@ -18,6 +18,7 @@ class Chats extends Table {
   IntColumn get messageCount => integer().withDefault(const Constant(0))();
   DateTimeColumn get lastMessageDate => dateTime().nullable()();
   TextColumn get lastMessagePreview => text().nullable()();
+  TextColumn get photoPath => text().nullable()();
   DateTimeColumn get importedAt => dateTime().withDefault(currentDateAndTime)();
 
   @override
@@ -63,10 +64,15 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(QueryExecutor e) : super(e);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.addColumn(chats, chats.photoPath);
+          }
+        },
         onCreate: (m) async {
           await m.createAll();
           await customStatement('''
