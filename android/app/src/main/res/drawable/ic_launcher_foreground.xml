@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Book/archive spine -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30,30
+                          L30,82
+                          A4,4 0 0 0 34,86
+                          L52,86
+                          L52,26
+                          L34,26
+                          A4,4 0 0 0 30,30 Z" />
+
+    <!-- Chat bubble emerging from book -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M52,28
+                          L74,28
+                          A8,8 0 0 1 82,36
+                          L82,62
+                          A8,8 0 0 1 74,70
+                          L62,70
+                          L56,78
+                          L58,70
+                          L52,70 Z" />
+
+    <!-- Inner accent line on book -->
+    <path
+        android:strokeColor="#3390EC"
+        android:strokeWidth="1.4"
+        android:fillColor="#00000000"
+        android:pathData="M36,38 L48,38 M36,46 L48,46 M36,54 L44,54" />
+</vector>
