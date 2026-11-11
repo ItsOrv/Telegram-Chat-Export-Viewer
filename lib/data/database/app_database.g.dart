@@ -353,6 +353,7 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
     int? messageCount,
     Value<DateTime?> lastMessageDate = const Value.absent(),
     Value<String?> lastMessagePreview = const Value.absent(),
+    Value<String?> photoPath = const Value.absent(),
     DateTime? importedAt,
   }) => ChatRow(
     id: id ?? this.id,
@@ -366,6 +367,7 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
     lastMessagePreview: lastMessagePreview.present
         ? lastMessagePreview.value
         : this.lastMessagePreview,
+    photoPath: photoPath.present ? photoPath.value : this.photoPath,
     importedAt: importedAt ?? this.importedAt,
   );
   ChatRow copyWithCompanion(ChatsCompanion data) {
@@ -385,6 +387,7 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
       lastMessagePreview: data.lastMessagePreview.present
           ? data.lastMessagePreview.value
           : this.lastMessagePreview,
+      photoPath: data.photoPath.present ? data.photoPath.value : this.photoPath,
       importedAt: data.importedAt.present
           ? data.importedAt.value
           : this.importedAt,
@@ -401,6 +404,7 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
           ..write('messageCount: $messageCount, ')
           ..write('lastMessageDate: $lastMessageDate, ')
           ..write('lastMessagePreview: $lastMessagePreview, ')
+          ..write('photoPath: $photoPath, ')
           ..write('importedAt: $importedAt')
           ..write(')'))
         .toString();
@@ -415,6 +419,7 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
     messageCount,
     lastMessageDate,
     lastMessagePreview,
+    photoPath,
     importedAt,
   );
   @override
@@ -428,6 +433,7 @@ class ChatRow extends DataClass implements Insertable<ChatRow> {
           other.messageCount == this.messageCount &&
           other.lastMessageDate == this.lastMessageDate &&
           other.lastMessagePreview == this.lastMessagePreview &&
+          other.photoPath == this.photoPath &&
           other.importedAt == this.importedAt);
 }
 
@@ -439,6 +445,7 @@ class ChatsCompanion extends UpdateCompanion<ChatRow> {
   final Value<int> messageCount;
   final Value<DateTime?> lastMessageDate;
   final Value<String?> lastMessagePreview;
+  final Value<String?> photoPath;
   final Value<DateTime> importedAt;
   const ChatsCompanion({
     this.id = const Value.absent(),
@@ -448,6 +455,7 @@ class ChatsCompanion extends UpdateCompanion<ChatRow> {
     this.messageCount = const Value.absent(),
     this.lastMessageDate = const Value.absent(),
     this.lastMessagePreview = const Value.absent(),
+    this.photoPath = const Value.absent(),
     this.importedAt = const Value.absent(),
   });
   ChatsCompanion.insert({
@@ -458,6 +466,7 @@ class ChatsCompanion extends UpdateCompanion<ChatRow> {
     this.messageCount = const Value.absent(),
     this.lastMessageDate = const Value.absent(),
     this.lastMessagePreview = const Value.absent(),
+    this.photoPath = const Value.absent(),
     this.importedAt = const Value.absent(),
   }) : name = Value(name),
        type = Value(type),
@@ -470,6 +479,7 @@ class ChatsCompanion extends UpdateCompanion<ChatRow> {
     Expression<int>? messageCount,
     Expression<DateTime>? lastMessageDate,
     Expression<String>? lastMessagePreview,
+    Expression<String>? photoPath,
     Expression<DateTime>? importedAt,
   }) {
     return RawValuesInsertable({
@@ -481,6 +491,7 @@ class ChatsCompanion extends UpdateCompanion<ChatRow> {
       if (lastMessageDate != null) 'last_message_date': lastMessageDate,
       if (lastMessagePreview != null)
         'last_message_preview': lastMessagePreview,
+      if (photoPath != null) 'photo_path': photoPath,
       if (importedAt != null) 'imported_at': importedAt,
     });
   }
@@ -493,6 +504,7 @@ class ChatsCompanion extends UpdateCompanion<ChatRow> {
     Value<int>? messageCount,
     Value<DateTime?>? lastMessageDate,
     Value<String?>? lastMessagePreview,
+    Value<String?>? photoPath,
     Value<DateTime>? importedAt,
   }) {
     return ChatsCompanion(
@@ -503,6 +515,7 @@ class ChatsCompanion extends UpdateCompanion<ChatRow> {
       messageCount: messageCount ?? this.messageCount,
       lastMessageDate: lastMessageDate ?? this.lastMessageDate,
       lastMessagePreview: lastMessagePreview ?? this.lastMessagePreview,
+      photoPath: photoPath ?? this.photoPath,
       importedAt: importedAt ?? this.importedAt,
     );
   }
@@ -531,6 +544,9 @@ class ChatsCompanion extends UpdateCompanion<ChatRow> {
     if (lastMessagePreview.present) {
       map['last_message_preview'] = Variable<String>(lastMessagePreview.value);
     }
+    if (photoPath.present) {
+      map['photo_path'] = Variable<String>(photoPath.value);
+    }
     if (importedAt.present) {
       map['imported_at'] = Variable<DateTime>(importedAt.value);
     }
@@ -547,6 +563,7 @@ class ChatsCompanion extends UpdateCompanion<ChatRow> {
           ..write('messageCount: $messageCount, ')
           ..write('lastMessageDate: $lastMessageDate, ')
           ..write('lastMessagePreview: $lastMessagePreview, ')
+          ..write('photoPath: $photoPath, ')
           ..write('importedAt: $importedAt')
           ..write(')'))
         .toString();
@@ -580,9 +597,6 @@ class $MessagesTable extends Messages
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES chats (id) ON DELETE CASCADE',
-    ),
   );
   static const VerificationMeta _messageIdMeta = const VerificationMeta(
     'messageId',
@@ -1846,16 +1860,6 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [chats, messages];
-  @override
-  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
-    WritePropagation(
-      on: TableUpdateQuery.onTableName(
-        'chats',
-        limitUpdateKind: UpdateKind.delete,
-      ),
-      result: [TableUpdate('messages', kind: UpdateKind.delete)],
-    ),
-  ]);
 }
 
 typedef $$ChatsTableCreateCompanionBuilder =
@@ -1867,6 +1871,7 @@ typedef $$ChatsTableCreateCompanionBuilder =
       Value<int> messageCount,
       Value<DateTime?> lastMessageDate,
       Value<String?> lastMessagePreview,
+      Value<String?> photoPath,
       Value<DateTime> importedAt,
     });
 typedef $$ChatsTableUpdateCompanionBuilder =
@@ -1878,15 +1883,9 @@ typedef $$ChatsTableUpdateCompanionBuilder =
       Value<int> messageCount,
       Value<DateTime?> lastMessageDate,
       Value<String?> lastMessagePreview,
+      Value<String?> photoPath,
       Value<DateTime> importedAt,
     });
-
-final class $$ChatsTableReferences
-    extends BaseReferences<_$AppDatabase, $ChatsTable, ChatRow> {
-  $$ChatsTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static MultiTypedResultKey<$MessagesTable, List<MessageRow>>
-  _messagesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.messages,
     aliasName: $_aliasNameGenerator(db.chats.id, db.messages.chatId),
   );
