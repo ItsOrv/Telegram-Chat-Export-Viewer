@@ -2041,8 +2041,6 @@ class $$ChatsTableAnnotationComposer
     column: $table.importedAt,
     builder: (column) => column,
   );
-    return f(composer);
-  }
 }
 
 class $$ChatsTableTableManager
@@ -2056,9 +2054,9 @@ class $$ChatsTableTableManager
           $$ChatsTableAnnotationComposer,
           $$ChatsTableCreateCompanionBuilder,
           $$ChatsTableUpdateCompanionBuilder,
-          (ChatRow, $$ChatsTableReferences),
+          (ChatRow, BaseReferences<_$AppDatabase, $ChatsTable, ChatRow>),
           ChatRow,
-          PrefetchHooks Function({bool messagesRefs})
+          PrefetchHooks Function()
         > {
   $$ChatsTableTableManager(_$AppDatabase db, $ChatsTable table)
     : super(
@@ -2080,6 +2078,7 @@ class $$ChatsTableTableManager
                 Value<int> messageCount = const Value.absent(),
                 Value<DateTime?> lastMessageDate = const Value.absent(),
                 Value<String?> lastMessagePreview = const Value.absent(),
+                Value<String?> photoPath = const Value.absent(),
                 Value<DateTime> importedAt = const Value.absent(),
               }) => ChatsCompanion(
                 id: id,
@@ -2089,6 +2088,7 @@ class $$ChatsTableTableManager
                 messageCount: messageCount,
                 lastMessageDate: lastMessageDate,
                 lastMessagePreview: lastMessagePreview,
+                photoPath: photoPath,
                 importedAt: importedAt,
               ),
           createCompanionCallback:
@@ -2100,6 +2100,7 @@ class $$ChatsTableTableManager
                 Value<int> messageCount = const Value.absent(),
                 Value<DateTime?> lastMessageDate = const Value.absent(),
                 Value<String?> lastMessagePreview = const Value.absent(),
+                Value<String?> photoPath = const Value.absent(),
                 Value<DateTime> importedAt = const Value.absent(),
               }) => ChatsCompanion.insert(
                 id: id,
@@ -2109,36 +2110,13 @@ class $$ChatsTableTableManager
                 messageCount: messageCount,
                 lastMessageDate: lastMessageDate,
                 lastMessagePreview: lastMessagePreview,
+                photoPath: photoPath,
                 importedAt: importedAt,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) =>
-                    (e.readTable(table), $$ChatsTableReferences(db, table, e)),
-              )
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback: ({messagesRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (messagesRefs) db.messages],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (messagesRefs)
-                    await $_getPrefetchedData<ChatRow, $ChatsTable, MessageRow>(
-                      currentTable: table,
-                      referencedTable: $$ChatsTableReferences
-                          ._messagesRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$ChatsTableReferences(db, table, p0).messagesRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.chatId == item.id),
-                      typedResults: items,
-                    ),
-                ];
-              },
-            );
-          },
+          prefetchHooksCallback: null,
         ),
       );
 }
@@ -2153,9 +2131,9 @@ typedef $$ChatsTableProcessedTableManager =
       $$ChatsTableAnnotationComposer,
       $$ChatsTableCreateCompanionBuilder,
       $$ChatsTableUpdateCompanionBuilder,
-      (ChatRow, $$ChatsTableReferences),
+      (ChatRow, BaseReferences<_$AppDatabase, $ChatsTable, ChatRow>),
       ChatRow,
-      PrefetchHooks Function({bool messagesRefs})
+      PrefetchHooks Function()
     >;
 typedef $$MessagesTableCreateCompanionBuilder =
     MessagesCompanion Function({
@@ -2210,8 +2188,6 @@ typedef $$MessagesTableUpdateCompanionBuilder =
       Value<bool> pinned,
     });
 
-final class $$MessagesTableReferences
-    extends BaseReferences<_$AppDatabase, $MessagesTable, MessageRow> {
   $$MessagesTableReferences(super.$_db, super.$_table, super.$_typedResult);
 
   static $ChatsTable _chatIdTable(_$AppDatabase db) => db.chats.createAlias(
