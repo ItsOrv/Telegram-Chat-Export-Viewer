@@ -2188,27 +2188,6 @@ typedef $$MessagesTableUpdateCompanionBuilder =
       Value<bool> pinned,
     });
 
-  $$MessagesTableReferences(super.$_db, super.$_table, super.$_typedResult);
-
-  static $ChatsTable _chatIdTable(_$AppDatabase db) => db.chats.createAlias(
-    $_aliasNameGenerator(db.messages.chatId, db.chats.id),
-  );
-
-  $$ChatsTableProcessedTableManager get chatId {
-    final $_column = $_itemColumn<int>('chat_id')!;
-
-    final manager = $$ChatsTableTableManager(
-      $_db,
-      $_db.chats,
-    ).filter((f) => f.id.sqlEquals($_column));
-    final item = $_typedResult.readTableOrNull(_chatIdTable($_db));
-    if (item == null) return manager;
-    return ProcessedTableManager(
-      manager.$state.copyWith(prefetchedData: [item]),
-    );
-  }
-}
-
 class $$MessagesTableFilterComposer
     extends Composer<_$AppDatabase, $MessagesTable> {
   $$MessagesTableFilterComposer({
@@ -2220,6 +2199,11 @@ class $$MessagesTableFilterComposer
   });
   ColumnFilters<int> get rowId => $composableBuilder(
     column: $table.rowId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get chatId => $composableBuilder(
+    column: $table.chatId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2327,19 +2311,6 @@ class $$MessagesTableFilterComposer
     column: $table.pinned,
     builder: (column) => ColumnFilters(column),
   );
-
-  $$ChatsTableFilterComposer get chatId {
-    final $$ChatsTableFilterComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.chatId,
-      referencedTable: $db.chats,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$ChatsTableFilterComposer(
             $db: $db,
             $table: $db.chats,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
