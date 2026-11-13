@@ -2450,6 +2450,9 @@ class $$MessagesTableAnnotationComposer
   GeneratedColumn<int> get rowId =>
       $composableBuilder(column: $table.rowId, builder: (column) => column);
 
+  GeneratedColumn<int> get chatId =>
+      $composableBuilder(column: $table.chatId, builder: (column) => column);
+
   GeneratedColumn<int> get messageId =>
       $composableBuilder(column: $table.messageId, builder: (column) => column);
 
@@ -2530,29 +2533,6 @@ class $$MessagesTableAnnotationComposer
 
   GeneratedColumn<bool> get pinned =>
       $composableBuilder(column: $table.pinned, builder: (column) => column);
-
-  $$ChatsTableAnnotationComposer get chatId {
-    final $$ChatsTableAnnotationComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.chatId,
-      referencedTable: $db.chats,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$ChatsTableAnnotationComposer(
-            $db: $db,
-            $table: $db.chats,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
 }
 
 class $$MessagesTableTableManager
@@ -2566,9 +2546,12 @@ class $$MessagesTableTableManager
           $$MessagesTableAnnotationComposer,
           $$MessagesTableCreateCompanionBuilder,
           $$MessagesTableUpdateCompanionBuilder,
-          (MessageRow, $$MessagesTableReferences),
+          (
+            MessageRow,
+            BaseReferences<_$AppDatabase, $MessagesTable, MessageRow>,
+          ),
           MessageRow,
-          PrefetchHooks Function({bool chatId})
+          PrefetchHooks Function()
         > {
   $$MessagesTableTableManager(_$AppDatabase db, $MessagesTable table)
     : super(
@@ -2682,15 +2665,9 @@ class $$MessagesTableTableManager
                 pinned: pinned,
               ),
           withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable(table),
-                  $$MessagesTableReferences(db, table, e),
-                ),
-              )
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
-          prefetchHooksCallback: ({chatId = false}) {
-            return PrefetchHooks(
+          prefetchHooksCallback: null,
               db: db,
               explicitlyWatchedTables: [],
               addJoins:
