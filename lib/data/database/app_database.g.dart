@@ -2311,16 +2311,6 @@ class $$MessagesTableFilterComposer
     column: $table.pinned,
     builder: (column) => ColumnFilters(column),
   );
-            $db: $db,
-            $table: $db.chats,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
 }
 
 class $$MessagesTableOrderingComposer
@@ -2334,6 +2324,11 @@ class $$MessagesTableOrderingComposer
   });
   ColumnOrderings<int> get rowId => $composableBuilder(
     column: $table.rowId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get chatId => $composableBuilder(
+    column: $table.chatId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -2441,29 +2436,6 @@ class $$MessagesTableOrderingComposer
     column: $table.pinned,
     builder: (column) => ColumnOrderings(column),
   );
-
-  $$ChatsTableOrderingComposer get chatId {
-    final $$ChatsTableOrderingComposer composer = $composerBuilder(
-      composer: this,
-      getCurrentColumn: (t) => t.chatId,
-      referencedTable: $db.chats,
-      getReferencedColumn: (t) => t.id,
-      builder:
-          (
-            joinBuilder, {
-            $addJoinBuilderToRootComposer,
-            $removeJoinBuilderFromRootComposer,
-          }) => $$ChatsTableOrderingComposer(
-            $db: $db,
-            $table: $db.chats,
-            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
-            joinBuilder: joinBuilder,
-            $removeJoinBuilderFromRootComposer:
-                $removeJoinBuilderFromRootComposer,
-          ),
-    );
-    return composer;
-  }
 }
 
 class $$MessagesTableAnnotationComposer
