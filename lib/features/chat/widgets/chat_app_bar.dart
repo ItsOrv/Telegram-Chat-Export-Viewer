@@ -31,7 +31,12 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
         child: Row(
           children: [
             const SizedBox(width: 8),
-            TelegramAvatar(name: chat.name, id: chat.id, size: 38),
+            TelegramAvatar(
+              name: chat.name,
+              id: chat.id,
+              size: 38,
+              photoPath: chat.photoPath,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

@@ -86,6 +86,11 @@ class TelegramJsonParser {
   }
 
   bool _isImage(String path) {
+    final lower = path.toLowerCase();
+    return lower.endsWith('.jpg') ||
+        lower.endsWith('.jpeg') ||
+        lower.endsWith('.png') ||
+        lower.endsWith('.webp');
   }
 
   Message _parseMessage(Map<String, dynamic> j) {

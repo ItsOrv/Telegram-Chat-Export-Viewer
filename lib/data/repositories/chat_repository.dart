@@ -23,6 +23,7 @@ class ChatRepository {
           messageCount: Value(chat.messageCount),
           lastMessageDate: Value(chat.lastMessageDate),
           lastMessagePreview: Value(chat.lastMessagePreview),
+          photoPath: Value(chat.photoPath),
         ));
     return chat.id;
   }
@@ -155,6 +156,7 @@ class ChatRepository {
         messageCount: r.messageCount,
         lastMessageDate: r.lastMessageDate,
         lastMessagePreview: r.lastMessagePreview,
+        photoPath: r.photoPath,
       );
 
   Message _messageFromRow(MessageRow r) => Message(
