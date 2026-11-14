@@ -2668,7 +2668,6 @@ class $$MessagesTableTableManager
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
               .toList(),
           prefetchHooksCallback: null,
-          },
         ),
       );
 }
@@ -2683,9 +2682,9 @@ typedef $$MessagesTableProcessedTableManager =
       $$MessagesTableAnnotationComposer,
       $$MessagesTableCreateCompanionBuilder,
       $$MessagesTableUpdateCompanionBuilder,
-      (MessageRow, $$MessagesTableReferences),
+      (MessageRow, BaseReferences<_$AppDatabase, $MessagesTable, MessageRow>),
       MessageRow,
-      PrefetchHooks Function({bool chatId})
+      PrefetchHooks Function()
     >;
 
 class $AppDatabaseManager {

@@ -22,6 +22,7 @@ class Chat extends Equatable {
   final int messageCount;
   final DateTime? lastMessageDate;
   final String? lastMessagePreview;
+  final String? photoPath;
 
   const Chat({
     required this.id,
@@ -31,6 +32,7 @@ class Chat extends Equatable {
     this.messageCount = 0,
     this.lastMessageDate,
     this.lastMessagePreview,
+    this.photoPath,
   });
 
   static ChatType parseType(String raw) {
@@ -68,6 +70,7 @@ class Chat extends Equatable {
     int? messageCount,
     DateTime? lastMessageDate,
     String? lastMessagePreview,
+    String? photoPath,
   }) {
     return Chat(
       id: id,
@@ -77,6 +80,7 @@ class Chat extends Equatable {
       messageCount: messageCount ?? this.messageCount,
       lastMessageDate: lastMessageDate ?? this.lastMessageDate,
       lastMessagePreview: lastMessagePreview ?? this.lastMessagePreview,
+      photoPath: photoPath ?? this.photoPath,
     );
   }
 
@@ -89,6 +93,7 @@ class Chat extends Equatable {
         messageCount,
         lastMessageDate,
         lastMessagePreview,
+        photoPath,
       ];
 }
 

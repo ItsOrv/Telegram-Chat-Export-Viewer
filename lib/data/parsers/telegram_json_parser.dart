@@ -44,6 +44,8 @@ class TelegramJsonParser {
       break;
     }
 
+    final photoPath = _findChatPhoto(messages);
+
     final chat = Chat(
       id: chatId,
       name: name,
@@ -52,9 +54,38 @@ class TelegramJsonParser {
       messageCount: messages.length,
       lastMessageDate: last ?? (messages.isNotEmpty ? messages.last.date : null),
       lastMessagePreview: preview,
+      photoPath: photoPath,
     );
 
     return ParsedExport(chat: chat, messages: messages);
+  }
+
+  String? _findChatPhoto(List<Message> messages) {
+    final candidates = <Directory>[
+      Directory(p.join(exportRoot, 'profile_pictures')),
+      Directory(p.join(exportRoot, 'chat_photos')),
+    ];
+    for (final dir in candidates) {
+      if (!dir.existsSync()) continue;
+      final files = dir
+          .listSync()
+          .whereType<File>()
+          .where((f) => _isImage(f.path))
+          .toList()
+        ..sort((a, b) => a.path.compareTo(b.path));
+      if (files.isNotEmpty) return files.last.path;
+    }
+    for (var i = messages.length - 1; i >= 0; i--) {
+      final m = messages[i];
+      if (m.isService && m.action == ServiceAction.editChatPhoto) {
+        final photo = m.media?.path;
+        if (photo != null && File(photo).existsSync()) return photo;
+      }
+    }
+    return null;
+  }
+
+  bool _isImage(String path) {
   }
 
   Message _parseMessage(Map<String, dynamic> j) {
