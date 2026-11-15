@@ -171,6 +171,42 @@ class ChatRepository {
       first = first == null || r.date.isBefore(first) ? r.date : first;
       last = last == null || r.date.isAfter(last) ? r.date : last;
       charCount += r.plainText.length;
+      if (r.replyToId != null) replyCount++;
+      if (r.forwardedFrom != null) forwardCount++;
+      if (r.editedDate != null) editedCount++;
+      if (r.entitiesJson != null && r.entitiesJson!.contains('"type":"link"')) {
+        linkCount++;
+      }
+      if (r.mediaJson != null) {
+        final mediaStr = r.mediaJson!;
+        if (mediaStr.contains('"type":"photo"')) photoCount++;
+        if (mediaStr.contains('"type":"video"')) videoCount++;
+        if (mediaStr.contains('"type":"voice"')) voiceCount++;
+        if (mediaStr.contains('"type":"sticker"')) stickerCount++;
+        if (mediaStr.contains('"type":"file"')) fileCount++;
+      }
+    }
+
+    return ChatStats(
+      totalMessages: totalMessages,
+      textMessages: totalMessages - serviceMessages,
+      serviceMessages: serviceMessages,
+      photoCount: photoCount,
+      videoCount: videoCount,
+      voiceCount: voiceCount,
+      stickerCount: stickerCount,
+      fileCount: fileCount,
+      linkCount: linkCount,
+      replyCount: replyCount,
+      forwardCount: forwardCount,
+      editedCount: editedCount,
+      charCount: charCount,
+      first: first,
+      last: last,
+      senderCounts: senderCounts,
+      hourCounts: hourCounts,
+      monthCounts: monthCounts,
+    );
   }
 
   Future<List<MessageRow>> searchByText(
