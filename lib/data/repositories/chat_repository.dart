@@ -133,6 +133,44 @@ class ChatRepository {
     }
     return paths;
   }
+
+  Future<ChatStats> chatStats(int chatId) async {
+    final rows = await (_db.select(_db.messages)
+          ..where((t) => t.chatId.equals(chatId)))
+        .get();
+
+    final senderCounts = <String, int>{};
+    final hourCounts = List<int>.filled(24, 0);
+    final monthCounts = <String, int>{};
+    var totalMessages = 0;
+    var serviceMessages = 0;
+    var photoCount = 0;
+    var videoCount = 0;
+    var voiceCount = 0;
+    var stickerCount = 0;
+    var fileCount = 0;
+    var linkCount = 0;
+    var replyCount = 0;
+    var forwardCount = 0;
+    var editedCount = 0;
+    var charCount = 0;
+
+    DateTime? first;
+    DateTime? last;
+
+    for (final r in rows) {
+      totalMessages++;
+      if (r.kind == 'service') {
+        serviceMessages++;
+      } else if (r.fromName.isNotEmpty) {
+        senderCounts[r.fromName] = (senderCounts[r.fromName] ?? 0) + 1;
+      }
+      hourCounts[r.date.hour]++;
+      final ym = '${r.date.year}-${r.date.month.toString().padLeft(2, '0')}';
+      monthCounts[ym] = (monthCounts[ym] ?? 0) + 1;
+      first = first == null || r.date.isBefore(first) ? r.date : first;
+      last = last == null || r.date.isAfter(last) ? r.date : last;
+      charCount += r.plainText.length;
   }
 
   Future<List<MessageRow>> searchByText(
