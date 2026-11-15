@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 
 import '../database/app_database.dart';
 import '../models/chat.dart';
+import '../models/chat_stats.dart';
 import '../models/contact_info.dart';
 import '../models/media_attachment.dart';
 import '../models/message.dart';
@@ -131,6 +132,7 @@ class ChatRepository {
       if (media?.path != null) paths.add(media!.path!);
     }
     return paths;
+  }
   }
 
   Future<List<MessageRow>> searchByText(
