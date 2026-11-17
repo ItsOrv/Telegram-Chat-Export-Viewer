@@ -151,3 +151,41 @@ class _ChatInfoScreenState extends State<ChatInfoScreen> {
                   chat.name,
                   style: TextStyle(
                     fontSize: 22,
+                    fontWeight: FontWeight.w600,
+                    color: TelegramColors.textPrimaryOf(brightness),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  _typeLabel(chat.type),
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: TelegramColors.textSecondaryOf(brightness),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _block(Brightness brightness, {required List<Widget> children}) {
+    return Container(
+      color: TelegramColors.surfaceOf(brightness),
+      child: Column(children: children),
+    );
+  }
+
+  Widget _row(Brightness brightness, IconData icon, String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      child: Row(
+        children: [
+          Icon(icon, color: TelegramColors.textSecondaryOf(brightness), size: 22),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
