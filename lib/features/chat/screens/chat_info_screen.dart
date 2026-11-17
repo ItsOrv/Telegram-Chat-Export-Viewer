@@ -75,3 +75,41 @@ class _ChatInfoScreenState extends State<ChatInfoScreen> {
         ),
       ),
       body: chat == null
+          ? const Center(child: CircularProgressIndicator())
+          : ListView(
+              children: [
+                _header(chat, brightness),
+                const SizedBox(height: 8),
+                _block(
+                  brightness,
+                  children: [
+                    _row(brightness, Icons.label_outline_rounded, 'Type',
+                        _typeLabel(chat.type)),
+                    _row(brightness, Icons.numbers_rounded, 'Chat ID',
+                        chat.id.toString()),
+                    _row(brightness, Icons.message_outlined, 'Messages',
+                        chat.messageCount.toString()),
+                    if (chat.lastMessageDate != null)
+                      _row(
+                          brightness,
+                          Icons.update_rounded,
+                          'Last message',
+                          DateFormatter.dateSeparator(chat.lastMessageDate!)),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                _block(
+                  brightness,
+                  children: [
+                    _actionTile(
+                      brightness,
+                      icon: Icons.insights_rounded,
+                      title: 'Statistics',
+                      subtitle: 'Trends senders and activity',
+                      onTap: () => context.push('/chat/${chat.id}/stats'),
+                    ),
+                    _actionTile(
+                      brightness,
+                      icon: Icons.search_rounded,
+                      title: 'Search in chat',
+                      subtitle: 'Look through every message',
