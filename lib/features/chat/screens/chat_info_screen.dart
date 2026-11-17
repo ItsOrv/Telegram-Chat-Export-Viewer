@@ -113,3 +113,41 @@ class _ChatInfoScreenState extends State<ChatInfoScreen> {
                       icon: Icons.search_rounded,
                       title: 'Search in chat',
                       subtitle: 'Look through every message',
+                      onTap: () => context.push('/search?chat=${chat.id}'),
+                    ),
+                  ],
+                ),
+                if (_photos.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  _sectionLabel(brightness,
+                      'Photos · ${_photos.length}'),
+                  _photoGrid(brightness, chat.id),
+                ],
+                const SizedBox(height: 24),
+              ],
+            ),
+    );
+  }
+
+  Widget _header(Chat chat, Brightness brightness) {
+    return Container(
+      color: TelegramColors.surfaceOf(brightness),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
+      child: Row(
+        children: [
+          TelegramAvatar(
+            name: chat.name,
+            id: chat.id,
+            size: 80,
+            photoPath: chat.photoPath,
+          ),
+          const SizedBox(width: 18),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  chat.name,
+                  style: TextStyle(
+                    fontSize: 22,
