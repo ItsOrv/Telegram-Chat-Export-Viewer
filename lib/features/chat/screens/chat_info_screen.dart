@@ -226,3 +226,41 @@ class _ChatInfoScreenState extends State<ChatInfoScreen> {
                 color: TelegramColors.accentOf(brightness), size: 22),
             const SizedBox(width: 16),
             Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                      color: TelegramColors.textPrimaryOf(brightness),
+                    ),
+                  ),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: TelegramColors.textSecondaryOf(brightness),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded,
+                color: TelegramColors.textSecondaryOf(brightness)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _sectionLabel(Brightness brightness, String label) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+      child: Text(
+        label.toUpperCase(),
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.5,
