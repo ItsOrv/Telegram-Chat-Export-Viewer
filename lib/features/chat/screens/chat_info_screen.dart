@@ -264,3 +264,41 @@ class _ChatInfoScreenState extends State<ChatInfoScreen> {
           fontSize: 12,
           fontWeight: FontWeight.w600,
           letterSpacing: 0.5,
+          color: TelegramColors.accentOf(brightness),
+        ),
+      ),
+    );
+  }
+
+  Widget _photoGrid(Brightness brightness, int chatId) {
+    return Container(
+      color: TelegramColors.surfaceOf(brightness),
+      padding: const EdgeInsets.all(4),
+      child: GridView.builder(
+        physics: const NeverScrollableScrollPhysics(),
+        shrinkWrap: true,
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 3,
+          crossAxisSpacing: 2,
+          mainAxisSpacing: 2,
+        ),
+        itemCount: _photos.length > 30 ? 30 : _photos.length,
+        itemBuilder: (context, i) {
+          final path = _photos[i];
+          final exists = File(path).existsSync();
+          if (!exists) {
+            return Container(
+              color: TelegramColors.textSecondaryOf(brightness)
+                  .withValues(alpha: 0.1),
+              child: Icon(Icons.broken_image_outlined,
+                  color: TelegramColors.textSecondaryOf(brightness)),
+            );
+          }
+          return GestureDetector(
+            onTap: () => context.push(
+                '/photo?path=${Uri.encodeQueryComponent(path)}&chat=$chatId'),
+            child: Hero(
+              tag: path,
+              child: Image.file(File(path), fit: BoxFit.cover),
+            ),
+          );
