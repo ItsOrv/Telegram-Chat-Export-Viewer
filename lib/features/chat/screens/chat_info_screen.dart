@@ -189,3 +189,40 @@ class _ChatInfoScreenState extends State<ChatInfoScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: TelegramColors.textPrimaryOf(brightness),
+                  ),
+                ),
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: TelegramColors.textSecondaryOf(brightness),
+                  ),
+                ),
+              ],
+            ),
+          )
+        ],
+      ),
+    );
+  }
+
+  Widget _actionTile(Brightness brightness,
+      {required IconData icon,
+      required String title,
+      required String subtitle,
+      required VoidCallback onTap}) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        child: Row(
+          children: [
+            Icon(icon,
+                color: TelegramColors.accentOf(brightness), size: 22),
+            const SizedBox(width: 16),
+            Expanded(
