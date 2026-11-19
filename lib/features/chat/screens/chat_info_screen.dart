@@ -302,3 +302,8 @@ class _ChatInfoScreenState extends State<ChatInfoScreen> {
               child: Image.file(File(path), fit: BoxFit.cover),
             ),
           );
+        },
+      ),
+    );
+  }
+}
