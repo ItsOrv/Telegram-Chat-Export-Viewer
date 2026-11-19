@@ -69,3 +69,40 @@ class _ChatStatsScreenState extends State<ChatStatsScreen> {
 
   Widget _summary(Brightness brightness) {
     final s = _stats!;
+    final chat = _chat!;
+    final span = s.span;
+    final spanLabel = span == null
+        ? '—'
+        : span.inDays > 365
+            ? '${(span.inDays / 365).toStringAsFixed(1)} years'
+            : span.inDays > 30
+                ? '${(span.inDays / 30).toStringAsFixed(1)} months'
+                : '${span.inDays} days';
+    return _card(
+      brightness,
+      title: chat.name,
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(child: _metric(brightness, '${s.totalMessages}', 'Messages')),
+              Expanded(child: _metric(brightness, spanLabel, 'Span')),
+              Expanded(
+                  child: _metric(
+                      brightness,
+                      s.avgMessagesPerDay.toStringAsFixed(1),
+                      'Per day')),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                  child:
+                      _metric(brightness, '${s.charCount}', 'Characters')),
+              Expanded(child: _metric(brightness, '${s.replyCount}', 'Replies')),
+              Expanded(
+                  child: _metric(brightness, '${s.forwardCount}', 'Forwards')),
+            ],
+          ),
+          if (s.first != null && s.last != null) ...[
