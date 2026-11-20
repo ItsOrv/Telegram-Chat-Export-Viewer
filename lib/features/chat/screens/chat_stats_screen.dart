@@ -106,3 +106,41 @@ class _ChatStatsScreenState extends State<ChatStatsScreen> {
             ],
           ),
           if (s.first != null && s.last != null) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+              decoration: BoxDecoration(
+                color: TelegramColors.accentOf(brightness)
+                    .withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                'From ${DateFormatter.dateSeparator(s.first!)} to ${DateFormatter.dateSeparator(s.last!)}',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: TelegramColors.accentOf(brightness),
+                ),
+              ),
+            ),
+          ]
+        ],
+      ),
+    );
+  }
+
+  Widget _mediaBreakdown(Brightness brightness) {
+    final s = _stats!;
+    final items = <_MediaItem>[
+      _MediaItem('Photos', s.photoCount, Icons.image_outlined,
+          const Color(0xFFE17076)),
+      _MediaItem('Videos', s.videoCount, Icons.movie_outlined,
+          const Color(0xFFEDA86C)),
+      _MediaItem('Voice', s.voiceCount, Icons.mic_outlined,
+          const Color(0xFFA695E7)),
+      _MediaItem('Stickers', s.stickerCount, Icons.emoji_emotions_outlined,
+          const Color(0xFF7BC862)),
+      _MediaItem('Files', s.fileCount, Icons.insert_drive_file_outlined,
+          const Color(0xFF65AADD)),
+      _MediaItem(
+          'Links', s.linkCount, Icons.link_rounded, const Color(0xFF6EC9CB)),
