@@ -144,3 +144,41 @@ class _ChatStatsScreenState extends State<ChatStatsScreen> {
           const Color(0xFF65AADD)),
       _MediaItem(
           'Links', s.linkCount, Icons.link_rounded, const Color(0xFF6EC9CB)),
+    ];
+    return _card(
+      brightness,
+      title: 'Content',
+      child: Wrap(
+        spacing: 16,
+        runSpacing: 14,
+        children: items.map((m) {
+          return SizedBox(
+            width: (MediaQuery.of(context).size.width - 80) / 3,
+            child: Column(
+              children: [
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: m.color.withValues(alpha: 0.15),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(m.icon, color: m.color, size: 22),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${m.count}',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: TelegramColors.textPrimaryOf(brightness),
+                  ),
+                ),
+                Text(
+                  m.label,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: TelegramColors.textSecondaryOf(brightness),
+                  ),
+                ),
+              ],
