@@ -220,3 +220,41 @@ class _ChatStatsScreenState extends State<ChatStatsScreen> {
                             ),
                           ),
                         ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              _hourLabel('0', brightness),
+              const Spacer(),
+              _hourLabel('6', brightness),
+              const Spacer(),
+              _hourLabel('12', brightness),
+              const Spacer(),
+              _hourLabel('18', brightness),
+              const Spacer(),
+              _hourLabel('23', brightness),
+            ],
+          )
+        ],
+      ),
+    );
+  }
+
+  Widget _hourLabel(String h, Brightness brightness) => Text(
+        h,
+        style: TextStyle(
+          fontSize: 10,
+          color: TelegramColors.textSecondaryOf(brightness),
+        ),
+      );
+
+  Widget _monthHistogram(Brightness brightness) {
+    final s = _stats!;
+    if (s.monthCounts.isEmpty) return const SizedBox.shrink();
+    final entries = s.monthCounts.entries.toList()
