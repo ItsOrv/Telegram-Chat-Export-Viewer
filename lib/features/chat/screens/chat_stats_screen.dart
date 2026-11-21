@@ -258,3 +258,40 @@ class _ChatStatsScreenState extends State<ChatStatsScreen> {
     final s = _stats!;
     if (s.monthCounts.isEmpty) return const SizedBox.shrink();
     final entries = s.monthCounts.entries.toList()
+      ..sort((a, b) => a.key.compareTo(b.key));
+    final max = entries.fold<int>(0, (a, e) => a > e.value ? a : e.value);
+    return _card(
+      brightness,
+      title: 'Messages over time',
+      child: SizedBox(
+        height: 110,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: entries.map((e) {
+            final ratio = e.value / max;
+            return Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 1.5),
+                child: FractionallySizedBox(
+                  heightFactor: ratio.clamp(0.02, 1.0),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: TelegramColors.accentOf(brightness)
+                          .withValues(alpha: 0.7),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+      ),
+    );
+  }
+
+  Widget _topSenders(Brightness brightness) {
+    final s = _stats!;
+    final senders = s.topSenders;
+    if (senders.isEmpty) return const SizedBox.shrink();
+    final max = senders.first.value;
