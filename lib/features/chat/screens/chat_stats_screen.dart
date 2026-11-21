@@ -182,3 +182,41 @@ class _ChatStatsScreenState extends State<ChatStatsScreen> {
                   ),
                 ),
               ],
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  Widget _hourHeatmap(Brightness brightness) {
+    final s = _stats!;
+    final maxHour = s.hourCounts.fold<int>(0, (a, b) => a > b ? a : b);
+    return _card(
+      brightness,
+      title: 'Activity by hour',
+      child: Column(
+        children: [
+          SizedBox(
+            height: 110,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: List.generate(24, (i) {
+                final v = s.hourCounts[i];
+                final ratio = maxHour == 0 ? 0.0 : v / maxHour;
+                return Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 1.5),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        FractionallySizedBox(
+                          heightFactor: ratio.clamp(0.02, 1.0),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: TelegramColors.accentOf(brightness)
+                                  .withValues(alpha: 0.85),
+                              borderRadius: BorderRadius.circular(3),
+                            ),
+                          ),
+                        ),
