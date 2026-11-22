@@ -295,3 +295,41 @@ class _ChatStatsScreenState extends State<ChatStatsScreen> {
     final senders = s.topSenders;
     if (senders.isEmpty) return const SizedBox.shrink();
     final max = senders.first.value;
+    return _card(
+      brightness,
+      title: 'Top senders',
+      child: Column(
+        children: senders.map((entry) {
+          final ratio = entry.value / max;
+          final color = TelegramAvatarColors.flatFor(entry.key.hashCode);
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        entry.key,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: TelegramColors.textPrimaryOf(brightness),
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '${entry.value}',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: TelegramColors.textSecondaryOf(brightness),
+                      ),
+                    )
+                  ],
+                ),
+                const SizedBox(height: 4),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(3),
