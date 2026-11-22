@@ -371,3 +371,35 @@ class _ChatStatsScreenState extends State<ChatStatsScreen> {
   Widget _card(Brightness brightness,
       {required String title, required Widget child}) {
     return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: TelegramColors.surfaceOf(brightness),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: TelegramColors.textSecondaryOf(brightness),
+            ),
+          ),
+          const SizedBox(height: 12),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+class _MediaItem {
+  final String label;
+  final int count;
+  final IconData icon;
+  final Color color;
+  _MediaItem(this.label, this.count, this.icon, this.color);
+}

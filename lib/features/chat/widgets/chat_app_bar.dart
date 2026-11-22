@@ -26,12 +26,12 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
         icon: const Icon(Icons.arrow_back_rounded, size: 24),
         onPressed: () => context.pop(),
       ),
-      title: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(
-          children: [
-            const SizedBox(width: 8),
-            TelegramAvatar(
+      title: InkWell(
+        onTap: () => context.push('/chat/${chat.id}/info'),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            children: [
               name: chat.name,
               id: chat.id,
               size: 38,
