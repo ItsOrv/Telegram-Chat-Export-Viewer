@@ -333,3 +333,41 @@ class _ChatStatsScreenState extends State<ChatStatsScreen> {
                 const SizedBox(height: 4),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(3),
+                  child: LinearProgressIndicator(
+                    value: ratio,
+                    minHeight: 6,
+                    color: color,
+                    backgroundColor: color.withValues(alpha: 0.15),
+                  ),
+                )
+              ],
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  Widget _metric(Brightness brightness, String value, String label) => Column(
+        children: [
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: TelegramColors.textPrimaryOf(brightness),
+            ),
+          ),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              color: TelegramColors.textSecondaryOf(brightness),
+            ),
+          ),
+        ],
+      );
+
+  Widget _card(Brightness brightness,
+      {required String title, required Widget child}) {
+    return Container(
