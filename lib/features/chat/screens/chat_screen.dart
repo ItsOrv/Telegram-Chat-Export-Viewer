@@ -21,6 +21,7 @@ class ChatScreen extends StatefulWidget {
 
 class _ChatScreenState extends State<ChatScreen> {
   final _scrollController = ScrollController();
+  final Map<int, GlobalKey> _itemKeys = {};
   bool _showJumpToBottom = false;
 
   @override
@@ -54,6 +55,11 @@ class _ChatScreenState extends State<ChatScreen> {
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeOutCubic,
     );
+  }
+
+  void _scrollToMessage(int messageId) {
+    final key = _itemKeys[messageId];
+    if (key?.currentContext == null) return;
   }
 
   @override
