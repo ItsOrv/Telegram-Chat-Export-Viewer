@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:open_filex/open_filex.dart';
 
 import '../../../core/theme/telegram_colors.dart';
 import '../../../data/models/media_attachment.dart';
@@ -21,6 +24,44 @@ class FileMessageWidget extends StatelessWidget {
     return '${v.toStringAsFixed(v < 10 && i > 0 ? 1 : 0)} ${units[i]}';
   }
 
+  IconData _iconFor() {
+    if (audio) return Icons.audiotrack_rounded;
+    final ext = media.fileName?.split('.').last.toLowerCase() ?? '';
+    switch (ext) {
+      case 'pdf':
+        return Icons.picture_as_pdf_rounded;
+      case 'doc':
+      case 'docx':
+        return Icons.description_rounded;
+      case 'xls':
+      case 'xlsx':
+      case 'csv':
+        return Icons.table_chart_rounded;
+      case 'ppt':
+      case 'pptx':
+        return Icons.slideshow_rounded;
+      case 'zip':
+      case 'rar':
+      case '7z':
+        return Icons.folder_zip_rounded;
+      case 'mp3':
+      case 'wav':
+      case 'flac':
+      case 'm4a':
+        return Icons.audiotrack_rounded;
+      case 'mp4':
+      case 'mov':
+      case 'mkv':
+        return Icons.movie_rounded;
+      default:
+        return Icons.insert_drive_file_rounded;
+    }
+  }
+
+  Future<void> _open(BuildContext context) async {
+    final path = media.path;
+    if (path == null || !File(path).existsSync()) {
+      ScaffoldMessenger.of(context).showSnackBar(
   @override
   Widget build(BuildContext context) {
     final name = media.fileName ?? media.title ?? 'File';
