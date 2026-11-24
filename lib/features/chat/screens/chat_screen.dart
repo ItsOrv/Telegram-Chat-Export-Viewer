@@ -60,6 +60,13 @@ class _ChatScreenState extends State<ChatScreen> {
   void _scrollToMessage(int messageId) {
     final key = _itemKeys[messageId];
     if (key?.currentContext == null) return;
+    Scrollable.ensureVisible(
+      key!.currentContext!,
+      duration: const Duration(milliseconds: 400),
+      alignment: 0.4,
+      curve: Curves.easeOutCubic,
+    );
+    context.read<ChatBloc>().add(ChatHighlightRequested(messageId));
   }
 
   @override
@@ -179,8 +186,10 @@ class _ChatScreenState extends State<ChatScreen> {
       final prev = i > 0 ? messages[i - 1] : null;
       final next = i < messages.length - 1 ? messages[i + 1] : null;
 
+      final key = _itemKeys.putIfAbsent(m.id, () => GlobalKey());
+
       if (m.isService) {
-        widgets.add(ServiceMessageWidget(message: m));
+        widgets.add(KeyedSubtree(key: key, child: ServiceMessageWidget(message: m)));
       } else {
         final fromSelf = _isSelf(m, chat, meId, meName);
         bool sameSender(Message a, Message b) {
@@ -199,11 +208,18 @@ class _ChatScreenState extends State<ChatScreen> {
             !prev.isService &&
             sameSender(prev, m) &&
             DateFormatter.sameDay(prev.date, m.date);
-        widgets.add(MessageBubble(
-          message: m,
-          fromSelf: fromSelf,
-          showSender: !sameAsPrev && chat.isGroup,
-          tail: !sameAsNext,
+        final state = context.read<ChatBloc>().state;
+        final highlight = state.highlightMessageId == m.id;
+        widgets.add(KeyedSubtree(
+          key: key,
+          child: MessageBubble(
+            message: m,
+            fromSelf: fromSelf,
+            showSender: !sameAsPrev && chat.isGroup,
+            tail: !sameAsNext,
+            highlight: highlight,
+            onReplyTap: _scrollToMessage,
+          ),
         ));
       }
 
