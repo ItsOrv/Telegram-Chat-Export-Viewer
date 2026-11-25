@@ -108,27 +108,29 @@ class FileMessageWidget extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 14),
-                ),
-                if (subtitle.isNotEmpty)
                   Text(
-                    subtitle,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: TelegramColors.textSecondary,
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 14,
+                      color: TelegramColors.textPrimaryOf(brightness),
                     ),
-                  )
-              ],
-            ),
-          )
-        ],
+                  ),
+                  if (subtitle.isNotEmpty || !exists)
+                    Text(
+                      exists ? subtitle : 'File unavailable',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: TelegramColors.textSecondaryOf(brightness),
+                      ),
+                    )
+                ],
+              ),
+            )
+          ],
+        ),
       ),
     );
   }
