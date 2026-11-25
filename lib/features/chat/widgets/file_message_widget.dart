@@ -62,34 +62,52 @@ class FileMessageWidget extends StatelessWidget {
     final path = media.path;
     if (path == null || !File(path).existsSync()) {
       ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('File is not available')),
+      );
+      return;
+    }
+    final result = await OpenFilex.open(path);
+    if (!context.mounted) return;
+    if (result.type != ResultType.done) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(result.message)),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
     final name = media.fileName ?? media.title ?? 'File';
     final subtitle = audio && media.performer != null
         ? media.performer!
         : _formatSize(media.fileSize);
+    final exists = media.path != null && File(media.path!).existsSync();
 
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 240),
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: const BoxDecoration(
-              color: TelegramColors.appBar,
-              shape: BoxShape.circle,
+    return InkWell(
+      onTap: () => _open(context),
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 260),
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: TelegramColors.accentOf(brightness),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(_iconFor(), color: Colors.white),
             ),
-            child: Icon(
-              audio ? Icons.audiotrack : Icons.insert_drive_file_outlined,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Flexible(
-            child: Column(
+            const SizedBox(width: 10),
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
