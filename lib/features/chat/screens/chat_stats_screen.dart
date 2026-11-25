@@ -20,6 +20,7 @@ class ChatStatsScreen extends StatefulWidget {
 class _ChatStatsScreenState extends State<ChatStatsScreen> {
   ChatStats? _stats;
   Chat? _chat;
+  String? _error;
 
   @override
   void initState() {
@@ -28,8 +29,8 @@ class _ChatStatsScreenState extends State<ChatStatsScreen> {
   }
 
   Future<void> _load() async {
-    final stats = await widget.repo.chatStats(widget.chatId);
-    final chat = await widget.repo.chatById(widget.chatId);
+    try {
+      final chat = await widget.repo.chatById(widget.chatId);
     if (!mounted) return;
     setState(() {
       _stats = stats;

@@ -20,7 +20,7 @@ class TelegramColors {
   static const textPrimaryLight = Color(0xFF000000);
   static const textPrimaryDark = Color(0xFFFFFFFF);
   static const textSecondaryLight = Color(0xFF707579);
-  static const textSecondaryDark = Color(0xFF7D8E98);
+  static const textSecondaryDark = Color(0xFFA4B0BC);
 
   static const accentLight = Color(0xFF3390EC);
   static const accentDark = Color(0xFF6AB3F3);
@@ -30,8 +30,8 @@ class TelegramColors {
 
   static const timeOutLight = Color(0xFF6CC264);
   static const timeInLight = Color(0xFFA1AAB3);
-  static const timeOutDark = Color(0xFF7DC97A);
-  static const timeInDark = Color(0xFF7D8E98);
+  static const timeOutDark = Color(0xFFA4DC9D);
+  static const timeInDark = Color(0xFF9CB1BF);
 
   static const dividerLight = Color(0xFFE5E5E5);
   static const dividerDark = Color(0xFF101921);
