@@ -31,11 +31,22 @@ class _ChatStatsScreenState extends State<ChatStatsScreen> {
   Future<void> _load() async {
     try {
       final chat = await widget.repo.chatById(widget.chatId);
-    if (!mounted) return;
-    setState(() {
-      _stats = stats;
-      _chat = chat;
-    });
+      if (chat == null) {
+        if (!mounted) return;
+        setState(() => _error = 'Chat not found. Please re-import the chat.');
+        return;
+      }
+      final stats = await widget.repo.chatStats(widget.chatId);
+      if (!mounted) return;
+      setState(() {
+        _stats = stats;
+        _chat = chat;
+      });
+    } catch (e, st) {
+      debugPrint('Stats load error: $e\n$st');
+      if (!mounted) return;
+      setState(() => _error = 'Could not compute statistics:\n$e');
+    }
   }
 
   @override
@@ -49,8 +60,34 @@ class _ChatStatsScreenState extends State<ChatStatsScreen> {
           child: Text('Statistics'),
         ),
       ),
-      body: _stats == null || _chat == null
-          ? const Center(child: CircularProgressIndicator())
+      body: _error != null
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.error_outline_rounded,
+                        size: 48,
+                        color: TelegramColors.textSecondaryOf(brightness)),
+                    const SizedBox(height: 12),
+                    Text(
+                      _error!,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: TelegramColors.textPrimaryOf(brightness),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : _stats == null || _chat == null
+          ? Center(
+              child: CircularProgressIndicator(
+                color: TelegramColors.accentOf(brightness),
+              ),
+            )
           : ListView(
               padding: const EdgeInsets.only(bottom: 24),
               children: [
