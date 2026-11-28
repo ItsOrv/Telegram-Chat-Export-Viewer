@@ -118,6 +118,14 @@ class ChatRepository {
     return ordered.map(_messageFromRow).toList();
   }
 
+  Future<Map<int, Message>> fetchMessagesByIds(int chatId, Set<int> ids) async {
+    if (ids.isEmpty) return const {};
+    final rows = await (_db.select(_db.messages)
+          ..where((t) => t.chatId.equals(chatId) & t.messageId.isIn(ids)))
+        .get();
+    return {for (final r in rows) r.messageId: _messageFromRow(r)};
+  }
+
   Future<List<String>> photoPathsInChat(int chatId) async {
     final rows = await (_db.select(_db.messages)
           ..where((t) =>

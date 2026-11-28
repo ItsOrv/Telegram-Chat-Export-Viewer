@@ -57,10 +57,10 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  void _scrollToMessage(int messageId) {
-    final key = _itemKeys[messageId];
-    if (key?.currentContext == null) return;
-    Scrollable.ensureVisible(
+  Future<void> _scrollToMessage(int messageId) async {
+    final bloc = context.read<ChatBloc>();
+    for (var attempts = 0; attempts < 20; attempts++) {
+      final key = _itemKeys[messageId];
       key!.currentContext!,
       duration: const Duration(milliseconds: 400),
       alignment: 0.4,

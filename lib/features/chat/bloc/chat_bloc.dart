@@ -35,6 +35,7 @@ class ChatState extends Equatable {
   final String? meName;
   final int? highlightMessageId;
   final int highlightTick;
+  final Map<int, Message> replyTargets;
 
   const ChatState({
     this.status = ChatStatus.initial,
@@ -47,6 +48,7 @@ class ChatState extends Equatable {
     this.meName,
     this.highlightMessageId,
     this.highlightTick = 0,
+    this.replyTargets = const {},
   });
 
   ChatState copyWith({
@@ -60,6 +62,7 @@ class ChatState extends Equatable {
     String? meName,
     int? highlightMessageId,
     int? highlightTick,
+    Map<int, Message>? replyTargets,
     bool clearHighlight = false,
   }) =>
       ChatState(
@@ -75,6 +78,7 @@ class ChatState extends Equatable {
             ? null
             : (highlightMessageId ?? this.highlightMessageId),
         highlightTick: highlightTick ?? this.highlightTick,
+        replyTargets: replyTargets ?? this.replyTargets,
       );
 
   @override
@@ -89,6 +93,7 @@ class ChatState extends Equatable {
         meName,
         highlightMessageId,
         highlightTick,
+        replyTargets,
       ];
 }
 
@@ -133,12 +138,14 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       );
       final meId = _detectMeId(chat, messages);
       final meName = meId == null ? _detectMeName(chat, messages) : null;
+      final replyTargets = await _loadReplyTargets(chat.id, messages);
       emit(state.copyWith(
         status: ChatStatus.ready,
         chat: chat,
         messages: messages,
         meId: meId,
         meName: meName,
+        replyTargets: replyTargets,
         reachedTop: messages.length < _pageSize,
       ));
     } catch (e) {
@@ -166,6 +173,22 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     return null;
   }
 
+  Future<Map<int, Message>> _loadReplyTargets(
+      int chatId, List<Message> messages,
+      [Map<int, Message> existing = const {}]) async {
+    final ids = <int>{};
+    final knownIds = {...existing.keys, ...messages.map((m) => m.id)};
+    for (final m in messages) {
+      final r = m.replyToId;
+      if (r != null && !knownIds.contains(r) && !ids.contains(r)) {
+        ids.add(r);
+      }
+    }
+    if (ids.isEmpty) return existing;
+    final fetched = await _repo.fetchMessagesByIds(chatId, ids);
+    return {...existing, ...fetched};
+  }
+
   String? _detectMeName(Chat chat, List<Message> messages) {
     final names = messages
         .where((m) => !m.isService && m.fromName.isNotEmpty)
@@ -189,8 +212,12 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       limit: _pageSize,
       beforeMessageId: state.messages.first.id,
     );
+    final combined = [...older, ...state.messages];
+    final newTargets =
+        await _loadReplyTargets(state.chat!.id, older, state.replyTargets);
     emit(state.copyWith(
-      messages: [...older, ...state.messages],
+      messages: combined,
+      replyTargets: newTargets,
       loadingOlder: false,
       reachedTop: older.length < _pageSize,
     ));
