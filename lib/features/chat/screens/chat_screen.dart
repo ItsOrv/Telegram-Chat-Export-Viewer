@@ -61,12 +61,25 @@ class _ChatScreenState extends State<ChatScreen> {
     final bloc = context.read<ChatBloc>();
     for (var attempts = 0; attempts < 20; attempts++) {
       final key = _itemKeys[messageId];
-      key!.currentContext!,
-      duration: const Duration(milliseconds: 400),
-      alignment: 0.4,
-      curve: Curves.easeOutCubic,
+      if (key?.currentContext != null) {
+        await Scrollable.ensureVisible(
+          key!.currentContext!,
+          duration: const Duration(milliseconds: 350),
+          alignment: 0.4,
+          curve: Curves.easeOutCubic,
+        );
+        bloc.add(ChatHighlightRequested(messageId));
+        return;
+      }
+      if (bloc.state.reachedTop) break;
+      bloc.add(const ChatLoadMoreOlder());
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+      if (!mounted) return;
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Replied message not found')),
     );
-    context.read<ChatBloc>().add(ChatHighlightRequested(messageId));
   }
 
   @override
@@ -208,8 +221,11 @@ class _ChatScreenState extends State<ChatScreen> {
             !prev.isService &&
             sameSender(prev, m) &&
             DateFormatter.sameDay(prev.date, m.date);
-        final state = context.read<ChatBloc>().state;
-        final highlight = state.highlightMessageId == m.id;
+        final blocState = context.read<ChatBloc>().state;
+        final highlight = blocState.highlightMessageId == m.id;
+        final replyTarget = m.replyToId != null
+            ? blocState.replyTargets[m.replyToId]
+            : null;
         widgets.add(KeyedSubtree(
           key: key,
           child: MessageBubble(
@@ -218,6 +234,7 @@ class _ChatScreenState extends State<ChatScreen> {
             showSender: !sameAsPrev && chat.isGroup,
             tail: !sameAsNext,
             highlight: highlight,
+            replyTarget: replyTarget,
             onReplyTap: _scrollToMessage,
           ),
         ));

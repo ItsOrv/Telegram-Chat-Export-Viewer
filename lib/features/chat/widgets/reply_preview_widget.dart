@@ -1,20 +1,27 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/telegram_colors.dart';
+import '../../../data/models/media_attachment.dart';
+import '../../../data/models/message.dart';
 
 class ReplyPreviewWidget extends StatelessWidget {
   const ReplyPreviewWidget({
     super.key,
-    required this.senderName,
-    required this.preview,
+    required this.replyToId,
+    this.target,
     this.fromSelf = false,
     this.darkMode = false,
   });
 
-  final String senderName;
-  final String preview;
+  final int replyToId;
+  final Message? target;
   final bool fromSelf;
   final bool darkMode;
+
+  String get _senderName {
+    if (target == null) return 'Replied message';
+    final name = target!.fromName;
+    return name.isEmpty ? 'Unknown' : name;
 
   @override
   Widget build(BuildContext context) {

@@ -25,6 +25,7 @@ class MessageBubble extends StatelessWidget {
     this.showSender = true,
     this.tail = true,
     this.highlight = false,
+    this.replyTarget,
     this.onReplyTap,
   });
 
@@ -33,6 +34,7 @@ class MessageBubble extends StatelessWidget {
   final bool showSender;
   final bool tail;
   final bool highlight;
+  final Message? replyTarget;
   final ValueChanged<int>? onReplyTap;
 
   bool get _isSticker => message.media?.type == MediaType.sticker;
@@ -183,8 +185,8 @@ class MessageBubble extends StatelessWidget {
           }
         },
         child: ReplyPreviewWidget(
-          senderName: 'In reply to',
-          preview: '#${message.replyToId}',
+          replyToId: message.replyToId!,
+          target: replyTarget,
           fromSelf: fromSelf,
           darkMode: brightness == Brightness.dark,
         ),
