@@ -22,6 +22,41 @@ class ReplyPreviewWidget extends StatelessWidget {
     if (target == null) return 'Replied message';
     final name = target!.fromName;
     return name.isEmpty ? 'Unknown' : name;
+  }
+
+  String get _previewText {
+    final t = target;
+    if (t == null) return '#$replyToId';
+    final body = t.plainText.trim();
+    if (body.isNotEmpty) return body;
+    final media = t.media;
+    if (media != null) {
+      switch (media.type) {
+        case MediaType.photo:
+          return 'Photo';
+        case MediaType.video:
+          return 'Video';
+        case MediaType.voice:
+          return 'Voice message';
+        case MediaType.audio:
+          return media.title ?? 'Audio';
+        case MediaType.sticker:
+          return 'Sticker';
+        case MediaType.videoMessage:
+          return 'Video message';
+        case MediaType.animation:
+          return 'GIF';
+        case MediaType.file:
+          return media.fileName ?? 'File';
+        case MediaType.unknown:
+          break;
+      }
+    }
+    if (t.contact != null) return 'Contact';
+    if (t.location != null) return 'Location';
+    if (t.poll != null) return 'Poll: ${t.poll!.question}';
+    return '#$replyToId';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +84,9 @@ class ReplyPreviewWidget extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    senderName,
+                    _senderName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -59,7 +96,7 @@ class ReplyPreviewWidget extends StatelessWidget {
                   ),
                   const SizedBox(height: 1),
                   Text(
-                    preview,
+                    _previewText,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
