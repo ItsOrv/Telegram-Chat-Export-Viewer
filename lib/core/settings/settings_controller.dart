@@ -76,6 +76,23 @@ class SettingsController extends ChangeNotifier {
       _customLightName = name;
       await _prefs.setString('customLight', encoded);
       await _prefs.setString('customLightName', name);
+    }
+    notifyListeners();
+  }
+
+  Future<void> clearCustomTheme(Brightness brightness) async {
+    if (brightness == Brightness.dark) {
+      _customDark = null;
+      _customDarkName = null;
+      await _prefs.remove('customDark');
+      await _prefs.remove('customDarkName');
+    } else {
+      _customLight = null;
+      _customLightName = null;
+      await _prefs.remove('customLight');
+      await _prefs.remove('customLightName');
+    }
+    notifyListeners();
   }
 
   Future<void> setThemeMode(AppThemeMode mode) async {
