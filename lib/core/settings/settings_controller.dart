@@ -1,5 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../theme/attheme_loader.dart';
 
 enum AppThemeMode { system, light, dark }
 
@@ -13,10 +17,18 @@ class SettingsController extends ChangeNotifier {
   AppThemeMode _themeMode = AppThemeMode.system;
   double _textScale = 1.0;
   bool _wallpaper = true;
+  AtthemeColors? _customLight;
+  AtthemeColors? _customDark;
+  String? _customLightName;
+  String? _customDarkName;
 
   AppThemeMode get themeMode => _themeMode;
   double get textScale => _textScale;
   bool get wallpaperEnabled => _wallpaper;
+  AtthemeColors? get customLight => _customLight;
+  AtthemeColors? get customDark => _customDark;
+  String? get customLightName => _customLightName;
+  String? get customDarkName => _customDarkName;
 
   ThemeMode get materialThemeMode {
     switch (_themeMode) {
@@ -37,6 +49,33 @@ class SettingsController extends ChangeNotifier {
     }
     _textScale = _prefs.getDouble('textScale') ?? 1.0;
     _wallpaper = _prefs.getBool('wallpaper') ?? true;
+    final light = _prefs.getString('customLight');
+    if (light != null) {
+      _customLight = AtthemeColors.fromMap(
+          (json.decode(light) as Map).cast<String, String>());
+    }
+    final dark = _prefs.getString('customDark');
+    if (dark != null) {
+      _customDark = AtthemeColors.fromMap(
+          (json.decode(dark) as Map).cast<String, String>());
+    }
+    _customLightName = _prefs.getString('customLightName');
+    _customDarkName = _prefs.getString('customDarkName');
+  }
+
+  Future<void> setCustomTheme(
+      AtthemeColors colors, String name, Brightness brightness) async {
+    final encoded = json.encode(colors.toMap());
+    if (brightness == Brightness.dark) {
+      _customDark = colors;
+      _customDarkName = name;
+      await _prefs.setString('customDark', encoded);
+      await _prefs.setString('customDarkName', name);
+    } else {
+      _customLight = colors;
+      _customLightName = name;
+      await _prefs.setString('customLight', encoded);
+      await _prefs.setString('customLightName', name);
   }
 
   Future<void> setThemeMode(AppThemeMode mode) async {
