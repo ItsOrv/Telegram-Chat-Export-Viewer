@@ -29,16 +29,27 @@ class ChatRepository {
     return chat.id;
   }
 
-  Future<void> insertMessages(int chatId, List<Message> messages) async {
-    await _db.batch((b) {
-      for (final m in messages) {
-        b.insert(
-          _db.messages,
-          _messageCompanion(chatId, m),
-          mode: InsertMode.insertOrReplace,
-        );
-      }
-    });
+  Future<void> insertMessages(
+    int chatId,
+    List<Message> messages, {
+    int chunkSize = 1000,
+    void Function(int done, int total)? onProgress,
+  }) async {
+    final total = messages.length;
+    for (var start = 0; start < total; start += chunkSize) {
+      final end = (start + chunkSize).clamp(0, total);
+      final slice = messages.sublist(start, end);
+      await _db.batch((b) {
+        for (final m in slice) {
+          b.insert(
+            _db.messages,
+            _messageCompanion(chatId, m),
+            mode: InsertMode.insertOrReplace,
+          );
+        }
+      });
+      onProgress?.call(end, total);
+    }
   }
 
   MessagesCompanion _messageCompanion(int chatId, Message m) {
