@@ -101,3 +101,44 @@ class AtthemeLoader {
       final raw = line.substring(eq + 1).trim();
       final value = _parseColor(raw);
       if (value != null) values[key] = value;
+    }
+
+    if (values.isEmpty) return null;
+
+    Color? from(List<String> keys) {
+      for (final k in keys) {
+        final v = values[k];
+        if (v != null) return Color(v);
+      }
+      return null;
+    }
+
+    return AtthemeColors(
+      appBar: from([
+        'actionBarDefault',
+        'windowBackgroundWhite',
+      ]),
+      background: from([
+        'chat_wallpaper',
+        'chats_background',
+        'windowBackgroundGray',
+      ]),
+      bubbleOut: from([
+        'chat_outBubble',
+        'chat_outBubbleSelected',
+      ]),
+      bubbleIn: from([
+        'chat_inBubble',
+        'chat_inBubbleSelected',
+      ]),
+      accent: from([
+        'windowBackgroundWhiteBlueText',
+        'chats_secretIcon',
+        'chats_actionIcon',
+      ]),
+      link: from([
+        'chat_messageLinkIn',
+        'chat_linkSelectBackground',
+      ]),
+      textPrimary: from([
+        'chat_messageTextIn',
