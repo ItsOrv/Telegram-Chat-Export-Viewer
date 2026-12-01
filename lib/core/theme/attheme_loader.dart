@@ -61,3 +61,43 @@ class AtthemeColors {
     put('dateChip', hex(dateChip));
     return out;
   }
+
+  factory AtthemeColors.fromMap(Map<String, String> map) {
+    Color? c(String key) {
+      final v = map[key];
+      if (v == null) return null;
+      return Color(int.parse(v, radix: 16));
+    }
+    return AtthemeColors(
+      appBar: c('appBar'),
+      background: c('background'),
+      bubbleOut: c('bubbleOut'),
+      bubbleIn: c('bubbleIn'),
+      accent: c('accent'),
+      link: c('link'),
+      textPrimary: c('textPrimary'),
+      textSecondary: c('textSecondary'),
+      divider: c('divider'),
+      dateChip: c('dateChip'),
+    );
+  }
+}
+
+class AtthemeLoader {
+  AtthemeLoader._();
+
+  static Future<AtthemeColors?> fromFile(String path) async {
+    final file = File(path);
+    if (!file.existsSync()) return null;
+    final bytes = await file.readAsBytes();
+    final ascii = String.fromCharCodes(bytes);
+    final lines = ascii.split('\n');
+    final values = <String, int>{};
+
+    for (final line in lines) {
+      final eq = line.indexOf('=');
+      if (eq <= 0) continue;
+      final key = line.substring(0, eq).trim();
+      final raw = line.substring(eq + 1).trim();
+      final value = _parseColor(raw);
+      if (value != null) values[key] = value;
