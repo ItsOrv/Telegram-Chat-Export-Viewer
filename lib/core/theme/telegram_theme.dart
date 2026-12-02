@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'attheme_loader.dart';
 import 'telegram_colors.dart';
 
 class TelegramTheme {
@@ -18,34 +19,37 @@ class TelegramTheme {
             b == Brightness.dark ? Brightness.light : Brightness.dark,
       );
 
-  static ThemeData light() {
+  static ThemeData light({AtthemeColors? custom}) {
     final base = ThemeData.light(useMaterial3: false);
+    final appBar = custom?.appBar ?? TelegramColors.appBarLight;
+    final accent = custom?.accent ?? TelegramColors.accentLight;
+    final scaffold = custom?.background ?? Colors.white;
     return base.copyWith(
       brightness: Brightness.light,
-      primaryColor: TelegramColors.appBarLight,
-      scaffoldBackgroundColor: Colors.white,
+      primaryColor: appBar,
+      scaffoldBackgroundColor: scaffold,
       canvasColor: Colors.white,
       splashFactory: InkSparkle.splashFactory,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: TelegramColors.appBarLight,
+      appBarTheme: AppBarTheme(
+        backgroundColor: appBar,
         foregroundColor: Colors.white,
         elevation: 0,
         scrolledUnderElevation: 1,
-        shadowColor: Color(0x33000000),
+        shadowColor: const Color(0x33000000),
         centerTitle: false,
         titleSpacing: 0,
         systemOverlayStyle: SystemUiOverlayStyle(
-          statusBarColor: TelegramColors.appBarLight,
+          statusBarColor: appBar,
           statusBarIconBrightness: Brightness.light,
           statusBarBrightness: Brightness.dark,
         ),
-        titleTextStyle: TextStyle(
+        titleTextStyle: const TextStyle(
           color: Colors.white,
           fontSize: 19,
           fontWeight: FontWeight.w500,
           letterSpacing: 0.1,
         ),
-        iconTheme: IconThemeData(color: Colors.white),
+        iconTheme: const IconThemeData(color: Colors.white),
       ),
       dividerTheme: const DividerThemeData(
         color: TelegramColors.dividerLight,

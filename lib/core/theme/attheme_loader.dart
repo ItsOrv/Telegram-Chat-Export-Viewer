@@ -142,3 +142,30 @@ class AtthemeLoader {
       ]),
       textPrimary: from([
         'chat_messageTextIn',
+        'windowBackgroundWhiteBlackText',
+      ]),
+      textSecondary: from([
+        'chat_messageTextOut',
+        'windowBackgroundWhiteGrayText',
+        'chats_message',
+      ]),
+      divider: from([
+        'divider',
+        'actionBarDefaultIcon',
+      ]),
+      dateChip: from([
+        'chat_serviceBackground',
+        'chat_serviceText',
+      ]),
+    );
+  }
+
+  static int? _parseColor(String raw) {
+    var s = raw.trim();
+    if (s.startsWith('#')) s = s.substring(1);
+    final n = int.tryParse(s, radix: 16);
+    if (n == null) return null;
+    if (s.length <= 6) return 0xFF000000 | n;
+    return n;
+  }
+}
