@@ -102,6 +102,46 @@ class SettingsScreen extends StatelessWidget {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
       leading: Icon(
+        isDark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
+        color: TelegramColors.textSecondaryOf(Theme.of(context).brightness),
+      ),
+      title: Text(label),
+      subtitle: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
+      trailing: name == null
+          ? const Icon(Icons.chevron_right_rounded)
+          : IconButton(
+              icon: const Icon(Icons.close_rounded),
+              tooltip: 'Reset',
+              onPressed: () => controller.clearCustomTheme(brightness),
+            ),
+      onTap: () => unawaited(_pickTheme(context, brightness)),
+    );
+  }
+
+  Future<void> _pickTheme(BuildContext context, Brightness brightness) async {
+    final result = await FilePicker.platform.pickFiles(
+      dialogTitle: 'Pick a .attheme file',
+      allowedExtensions: const ['attheme'],
+      type: FileType.custom,
+    );
+    final path = result?.files.single.path;
+    if (path == null) return;
+    final colors = await AtthemeLoader.fromFile(path);
+    if (!context.mounted) return;
+    if (colors == null || colors.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No usable colors found in this file')),
+      );
+      return;
+    }
+    final name = result!.files.single.name;
+    await controller.setCustomTheme(colors, name, brightness);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Applied $name')),
+    );
+  }
+
   Widget _sectionHeader(BuildContext context, String text) {
     final brightness = Theme.of(context).brightness;
     return Padding(
